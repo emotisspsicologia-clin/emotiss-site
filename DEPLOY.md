@@ -1,12 +1,12 @@
 # Colocar o site no ar
 
 Site institucional da Emotiss: `emotiss.com.br` (este repositório).
-Sistema de agendamento: `agendar.emotiss.com.br` (repositório `emotiss`, não mexer).
+Sistema de agendamento: `siage.emotiss.com.br` (repositório `emotiss`).
 
 ## 1. Domínio: decisão e situação
 
 O domínio `emotiss.com.br` já está registrado e usa o DNS do Cloudflare.
-O subdomínio `agendar` aponta para o SiAGE. O site institucional vai no
+O subdomínio `siage` aponta para o SiAGE. O site institucional vai no
 domínio principal.
 
 - Escolha atual: `emotiss.com.br` como endereço principal.
@@ -20,7 +20,7 @@ Antes de publicar, confirme no Cloudflare:
 - [ ] O domínio está ativo e sem aviso de expiração.
 - [ ] Não existe outro registro `A`, `AAAA` ou `CNAME` para `@` ou `www`
       conflitando com os abaixo.
-- [ ] O registro `agendar` do SiAGE continua intacto.
+- [ ] O registro `siage` do SiAGE está configurado.
 - [ ] Os registros de e-mail (MX, SPF, DKIM) continuam intactos.
 
 ## 2. Repositório no GitHub
@@ -70,7 +70,16 @@ A nuvem deve ficar **cinza (DNS only)** durante a emissão do certificado.
 Depois, se quiser ligar o proxy do Cloudflare, use SSL/TLS em **Full (strict)**
 e teste bem antes.
 
-**Não altere** o registro `agendar` nem os registros de e-mail.
+**Não altere** os registros de e-mail.
+
+Para o SiAGE, o registro é:
+
+| Type  | Name  | Content                         | Proxy    |
+|-------|-------|---------------------------------|----------|
+| CNAME | siage | emotisspsicologia-clin.github.io | DNS only |
+
+Se existir um registro antigo `agendar`, ele pode ser removido depois que o
+`siage` estiver funcionando.
 
 ## 5. E-mail no domínio
 
@@ -82,7 +91,7 @@ Email Routing do Cloudflare e não interfere no site.
 
 - [ ] `https://emotiss.com.br` abre o site com cadeado.
 - [ ] `https://www.emotiss.com.br` redireciona para o principal.
-- [ ] `https://agendar.emotiss.com.br` continua abrindo o SiAGE.
+- [ ] `https://siage.emotiss.com.br` abre o SiAGE.
 - [ ] `contato@emotiss.com.br` recebe e encaminha para o Gmail.
 - [ ] O formulário e os links de WhatsApp/SiAGE funcionam no celular.
 - [ ] O blog abre em `/blog.html` e o post em `/post.html`.
