@@ -23,6 +23,17 @@ Antes de publicar, confirme no Cloudflare:
 - [ ] O registro `siage` do SiAGE está configurado.
 - [ ] Os registros de e-mail (MX, SPF, DKIM) continuam intactos.
 
+### Nameservers (importante)
+
+O domínio está registrado no Registro.br e hoje aponta para
+`bonnie.ns.cloudflare.com` e `nash.ns.cloudflare.com`, de uma conta
+Cloudflare antiga. A conta Cloudflare atual usa
+`jim.ns.cloudflare.com` e `journey.ns.cloudflare.com`.
+
+Como a zona antiga não tem registros públicos relevantes (A, MX, TXT), o
+caminho é trocar os servidores DNS no Registro.br para `jim` e `journey`.
+Depois da troca, a zona atual ativa e os registros abaixo passam a valer.
+
 ## 2. Repositório no GitHub
 
 Repositório criado e publicado:
