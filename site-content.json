@@ -1,0 +1,21 @@
+{
+  "posts": [
+    {
+      "id": "boas-vindas",
+      "title": "Boas vindas à Emotiss.",
+      "category": "Saúde & Psicologia",
+      "excerpt": "Uma história que começou com o propósito de reunir ciência e acolhimento.",
+      "cover": "img/espaco-luz.jpg",
+      "body": "",
+      "status": "published",
+      "updatedAt": 1796083200000
+    }
+  ],
+  "author": {
+    "name": "Equipe Emotiss",
+    "role": "Psicologia clínica & neuropsicologia",
+    "crp": "CRP-04 | 85394 · 84918",
+    "photo": "",
+    "bio": "Conteúdo produzido pelos psicólogos da Emotiss, em Belo Horizonte e on-line para todo o Brasil."
+  }
+}
