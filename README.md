@@ -48,18 +48,15 @@ Propostas de site inspiradas no conteúdo publicado em
 - [ ] Link do formulário Emotiss Social.
 - [ ] Publicação real do blog: conectar o painel a um CMS git-based (Pages CMS / Decap) ou backend.
 - [ ] Imagem de compartilhamento (Open Graph) final.
-- [ ] Ícone/favicon oficial (o atual é provisório, Ψ).
+- [x] Ícone/favicon oficial (usa o ícone da Emotiss).
 - [ ] Enviar as demais logos oficiais, se houver.
 
-## Publicação sugerida: GitHub Pages
+## Publicação
 
-O SiAGE já roda em GitHub Pages, então o caminho é o mesmo:
-
-1. Criar um repositório (ex.: `emotiss-site`) e enviar estes arquivos.
-2. No repositório: **Settings → Pages → Deploy from a branch** (`main`, `/root`).
-3. Em **Custom domain**, informar o domínio e configurar os registros DNS
-   indicados pela documentação oficial do GitHub Pages.
-4. Ativar **Enforce HTTPS**.
+- Repositório: https://github.com/emotisspsicologia-clin/emotiss-site
+- GitHub Pages ativado em `main` / `/ (root)`.
+- Domínio: `emotiss.com.br` (arquivo `CNAME`).
+- Falta: apontar o DNS no Cloudflare e marcar o HTTPS. O passo a passo está em `DEPLOY.md`.
 
 Alternativa igualmente gratuita e rápida: Cloudflare Pages ou Netlify
 (domínio próprio + HTTPS nos planos gratuitos).
