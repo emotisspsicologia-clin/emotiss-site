@@ -25,29 +25,28 @@ Antes de publicar, confirme no Cloudflare:
 
 ## 2. Repositório no GitHub
 
-Sugestão de repositório novo: `emotisspsicologia-clin/emotiss-site`.
-Não use o repositório `emotiss`, que é o do SiAGE.
+Repositório criado e publicado:
+`https://github.com/emotisspsicologia-clin/emotiss-site` (branch `main`).
 
-O projeto local já está em `site-emotiss/`. Para criar o repositório:
+Para enviar novas alterações:
 
 ```powershell
 cd "C:\Users\gabri\Downloads\Siage - opencode\site-emotiss"
-git remote add origin https://github.com/emotisspsicologia-clin/emotiss-site.git
-git push -u origin main
+git add .
+git commit -m "Atualiza o site"
+git push
 ```
-
-Se o repositório ainda não existir, crie em github.com/new com o nome
-`emotiss-site`, sem README, sem .gitignore e sem licença (o projeto já tem os
-arquivos).
 
 ## 3. GitHub Pages
 
+Já ativado em `main` / `/ (root)`, com o domínio `emotiss.com.br`
+configurado pelo `CNAME`. O que falta é o DNS apontar e marcar o HTTPS.
+
 1. Repositório → **Settings → Pages**.
-2. Em **Build and deployment**, escolha **Deploy from a branch**.
-3. Branch `main`, pasta `/ (root)`. Salve.
-4. Em **Custom domain**, informe `emotiss.com.br` e salve.
-5. Aguarde a verificação de DNS ficar verde.
-6. Marque **Enforce HTTPS** quando a opção estiver disponível.
+2. Confirme a origem em `main` / `/ (root)`.
+3. Em **Custom domain**, confirme `emotiss.com.br`.
+4. Aguarde a verificação de DNS ficar verde.
+5. Marque **Enforce HTTPS** quando a opção estiver disponível.
    O certificado pode levar de minutos a algumas horas.
 
 ## 4. DNS no Cloudflare
