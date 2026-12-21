@@ -24,6 +24,43 @@
       .sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
   }
 
+  var ALLOWED = {
+    P: [], BR: [], STRONG: [], B: [], EM: [], I: [], U: [],
+    H2: [], H3: [], H4: [], UL: [], OL: [], LI: [],
+    BLOCKQUOTE: [], FIGURE: [], FIGCAPTION: [],
+    IMG: ['src', 'alt', 'title', 'width', 'height'],
+    A: ['href', 'title'], HR: [], CODE: [], PRE: []
+  };
+
+  function sanitize(html) {
+    if (typeof DOMParser !== 'function') return '';
+    var doc = new DOMParser().parseFromString('<div id="sanitize-root">' + String(html == null ? '' : html) + '</div>', 'text/html');
+    var root = doc.getElementById('sanitize-root');
+    if (!root) return '';
+    Array.prototype.slice.call(root.querySelectorAll('*')).forEach(function (el) {
+      if (!root.contains(el)) return;
+      var allowedAttrs = ALLOWED[el.tagName];
+      if (!allowedAttrs) { el.remove(); return; }
+      Array.prototype.slice.call(el.attributes).forEach(function (attr) {
+        if (allowedAttrs.indexOf(attr.name) === -1) el.removeAttribute(attr.name);
+      });
+      if (el.tagName === 'A') {
+        var href = (el.getAttribute('href') || '').trim();
+        if (!href || /^(javascript|data|vbscript):/i.test(href)) el.removeAttribute('href');
+        else {
+          el.setAttribute('rel', 'noopener noreferrer');
+          if (/^https?:/i.test(href)) el.setAttribute('target', '_blank');
+        }
+      }
+      if (el.tagName === 'IMG') {
+        var src = (el.getAttribute('src') || '').trim();
+        var badData = /^data:/i.test(src) && !/^data:image\/(png|jpe?g|gif|webp|avif);/i.test(src);
+        if (!src || /^javascript:/i.test(src) || badData) el.remove();
+      }
+    });
+    return root.innerHTML;
+  }
+
   var fetched = null;
 
   function load() {
@@ -44,5 +81,5 @@
     return fetched;
   }
 
-  global.EmotissContent = { load: load, esc: esc, formatDate: formatDate, published: published };
+  global.EmotissContent = { load: load, esc: esc, formatDate: formatDate, published: published, sanitize: sanitize };
 })(window);

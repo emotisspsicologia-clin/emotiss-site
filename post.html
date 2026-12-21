@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Boas vindas à Emotiss. · Blog Emotiss</title>
 <meta name="description" content="Uma história que começou com o propósito de reunir ciência e acolhimento. Conheça o blog da Emotiss.">
 <meta name="theme-color" content="#F4EFE5">
@@ -389,6 +391,7 @@ img,svg{display:block;max-width:100%}
       <a href="index.html">Início</a>
       <a href="blog.html">Blog</a>
       <a href="index.html#contato">Contato</a>
+      <a href="privacidade.html">Privacidade</a>
     </nav>
     <span>CRP-04 | 85394 · CRP-04 | 84918</span>
   </div>
@@ -476,7 +479,7 @@ img,svg{display:block;max-width:100%}
     var headCat = document.querySelector('.article__head > span:last-child');
     if (headCat) headCat.textContent = post.category || 'Blog Emotiss';
     var prose = document.querySelector('.prose');
-    if (prose && post.body) prose.innerHTML = post.body;
+    if (prose && post.body) prose.innerHTML = EmotissContent.sanitize(post.body);
     var foot = document.querySelector('.cover__foot span');
     if (foot) foot.textContent = 'Por ' + ((data.author && data.author.name) || 'Equipe Emotiss');
     if (data.author) {

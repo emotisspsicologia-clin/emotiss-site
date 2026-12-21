@@ -1,0 +1,5 @@
+Contact: mailto:emotiss.psicologia@gmail.com
+Expires: 2027-12-31T23:59:59-03:00
+Preferred-Languages: pt-BR, en
+Canonical: https://emotiss.com.br/.well-known/security.txt
+Policy: https://emotiss.com.br/SECURITY.md
