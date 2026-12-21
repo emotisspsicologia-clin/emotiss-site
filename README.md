@@ -9,7 +9,7 @@ Propostas de site inspiradas no conteúdo publicado em
   (Manrope nos títulos e Figtree nos textos), com imagens trazidas do site
   atual, popup de boas-vindas e paleta da marca.
 - `proposta-imersiva.html` — redireciona para `index.html` (links antigos).
-- `admin.html` — protótipo da central de gestão: posts do blog (com editor de texto rico), FAQ/wiki, imagens por categoria (com upload, arrastar, ampliar e lightbox), textos e perfil do autor, com exportar/importar JSON.
+- `admin.html` — central de gestão **local** (não publicada no site): posts do blog (com editor de texto rico), FAQ/wiki, imagens por categoria (com upload, arrastar, ampliar e lightbox), textos e perfil do autor, com exportar/importar JSON.
 - `post.html` / `blog.html` — post individual e índice do blog, no mesmo desenho do site.
 - `content.js` / `site-content.json` — camada de conteúdo compartilhada: o site lê do JSON (ou do navegador, na prévia local).
 - `index.html` / `proposta-1.html` — primeira proposta (editorial, com serifa).

@@ -114,5 +114,6 @@ Email Routing do Cloudflare e não interfere no site.
 - A central salva no navegador. Para publicar as edições em todos os
   dispositivos, exporte `site-content.json` e substitua o arquivo no
   repositório.
+- A central `admin.html` é uma ferramenta local e não é publicada no GitHub Pages; use pelo servidor local (`http://localhost:8080/admin.html`) ou abra o arquivo no navegador.
 - Se o domínio principal mudar, atualize também `robots.txt`, `sitemap.xml`
   e o `CNAME`.
