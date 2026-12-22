@@ -56,8 +56,7 @@ migrado do antigo site em Wix.
 
 - Repositório: https://github.com/emotisspsicologia-clin/emotiss-site
 - GitHub Pages ativado em `main` / `/ (root)`.
-- Domínio: `emotiss.com.br` (arquivo `CNAME`).
-- Falta: apontar o DNS no Cloudflare e marcar o HTTPS. O passo a passo está em `DEPLOY.md`.
+- Domínio: `emotiss.com.br` (arquivo `CNAME`), com HTTPS e Enforce HTTPS ativos desde 22/12/2026.
 
 Alternativa igualmente gratuita e rápida: Cloudflare Pages ou Netlify
 (domínio próprio + HTTPS nos planos gratuitos).

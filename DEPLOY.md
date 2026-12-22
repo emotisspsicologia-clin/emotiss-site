@@ -51,14 +51,18 @@ git push
 ## 3. GitHub Pages
 
 Já ativado em `main` / `/ (root)`, com o domínio `emotiss.com.br`
-configurado pelo `CNAME`. O que falta é o DNS apontar e marcar o HTTPS.
+configurado pelo `CNAME` e **HTTPS ativo com Enforce HTTPS** desde 22/12/2026.
+
+Se precisar reconfigurar:
 
 1. Repositório → **Settings → Pages**.
 2. Confirme a origem em `main` / `/ (root)`.
 3. Em **Custom domain**, confirme `emotiss.com.br`.
 4. Aguarde a verificação de DNS ficar verde.
 5. Marque **Enforce HTTPS** quando a opção estiver disponível.
-   O certificado pode levar de minutos a algumas horas.
+
+Se o certificado travar, remova o domínio personalizado, espere 1–2 minutos,
+recoloque uma única vez e aguarde. Foi o que resolveu aqui.
 
 ## 4. DNS no Cloudflare
 
@@ -100,9 +104,9 @@ Email Routing do Cloudflare e não interfere no site.
 
 ## 6. Conferência final
 
-- [ ] `https://emotiss.com.br` abre o site com cadeado.
-- [ ] `https://www.emotiss.com.br` redireciona para o principal.
-- [ ] `https://siage.emotiss.com.br` abre o SiAGE.
+- [x] `https://emotiss.com.br` abre o site com cadeado.
+- [x] `https://www.emotiss.com.br` redireciona para o principal.
+- [x] `https://siage.emotiss.com.br` abre o SiAGE.
 - [ ] `contato@emotiss.com.br` recebe e encaminha para o Gmail.
 - [ ] O formulário e os links de WhatsApp/SiAGE funcionam no celular.
 - [ ] O blog abre em `/blog.html` e o post em `/post.html`.
