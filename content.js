@@ -81,5 +81,15 @@
     return fetched;
   }
 
-  global.EmotissContent = { load: load, esc: esc, formatDate: formatDate, published: published, sanitize: sanitize };
+  function onChange(fn) {
+    window.addEventListener('storage', function (e) {
+      if (e.key !== KEY && e.key !== null) return;
+      var data = null;
+      try { data = e.newValue ? JSON.parse(e.newValue) : null; } catch (err) {}
+      if (data && !Array.isArray(data.posts)) data = null;
+      fn(data);
+    });
+  }
+
+  global.EmotissContent = { load: load, esc: esc, formatDate: formatDate, published: published, sanitize: sanitize, onChange: onChange };
 })(window);

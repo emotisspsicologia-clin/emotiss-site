@@ -1654,6 +1654,12 @@ img,svg{display:block;max-width:100%}
       hydrateFaq(data.faq);
       hydrateHero(data.media && data.media.hero);
     });
+    EmotissContent.onChange(function (data) {
+      if (!data) return;
+      hydrateTexts(data.texts);
+      hydrateFaq(data.faq);
+      hydrateHero(data.media && data.media.hero);
+    });
   }
 })();
 </script>
@@ -1661,7 +1667,7 @@ img,svg{display:block;max-width:100%}
 <script>
 (function () {
   if (!window.EmotissContent) return;
-  EmotissContent.load().then(function (data) {
+  function render(data) {
     if (!data || !Array.isArray(data.posts)) return;
     var posts = EmotissContent.published(data);
     var stack = document.querySelector('.post-stack');
@@ -1690,7 +1696,9 @@ img,svg{display:block;max-width:100%}
       indexCard.parentNode.insertBefore(card, indexCard);
     });
     indexCard.style.setProperty('--stack-i', String(posts.length));
-  });
+  }
+  EmotissContent.load().then(render);
+  EmotissContent.onChange(function (data) { if (data) render(data); });
 })();
 </script>
 

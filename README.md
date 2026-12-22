@@ -37,6 +37,7 @@ migrado do antigo site em Wix.
 
 - `admin.html` salva tudo em `localStorage` (chave `emotiss-editor-v1`).
 - `content.js` lê primeiro esse estado local e, se não existir, busca `site-content.json`.
+- As páginas abertas no mesmo navegador escutam mudanças e atualizam blog, FAQ, textos e hero sem recarregar.
 - Já conectados: blog (home, índice e post), FAQ, textos principais e imagens do hero.
 - Na prévia local, o site aberto no mesmo navegador já mostra as edições da central.
 - Para publicar em outros dispositivos, exporte `site-content.json` na central e substitua o arquivo do site.

@@ -421,7 +421,7 @@ img,svg{display:block;max-width:100%}
 <script>
 (function () {
   if (!window.EmotissContent) return;
-  EmotissContent.load().then(function (data) {
+  function render(data) {
     if (!data || !Array.isArray(data.posts)) return;
     var posts = EmotissContent.published(data);
     var wrap = document.querySelector('.blog-index');
@@ -440,7 +440,9 @@ img,svg{display:block;max-width:100%}
     }).join('');
     var count = document.querySelector('.article__head > span:last-child');
     if (count) count.textContent = posts.length === 1 ? '1 publicação' : posts.length + ' publicações';
-  });
+  }
+  EmotissContent.load().then(render);
+  EmotissContent.onChange(function (data) { if (data) render(data); });
 })();
 </script>
 
