@@ -2,7 +2,7 @@
 
 ## Como reportar
 
-Envie um e-mail para **emotiss.psicologia@gmail.com** com o assunto
+Envie um e-mail para **contato@emotiss.com.br** com o assunto
 “Segurança”.
 
 Inclua, se possível:

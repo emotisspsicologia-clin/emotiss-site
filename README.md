@@ -1,7 +1,7 @@
 # Emotiss. — novo site
 
-Propostas de site inspiradas no conteúdo publicado em
-`emotisspsicologia.wixsite.com/emotiss`.
+Site institucional da Emotiss em `https://emotiss.com.br`, com o conteúdo
+migrado do antigo site em Wix.
 
 ## Arquivos
 
