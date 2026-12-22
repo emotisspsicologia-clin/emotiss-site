@@ -483,6 +483,11 @@ img,svg{display:block;max-width:100%}
 .footer__contact{display:grid;gap:.35rem;margin-top:1.1rem;font-size:.78rem}
 .footer__contact a{color:var(--ink);transition:color .25s}
 .footer__contact a:hover{color:var(--accent)}
+.social{display:flex;gap:.4rem;margin-top:1rem}
+.social__link{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line-strong);border-radius:50%;color:var(--ink);transition:background-color .25s,color .25s,border-color .25s,transform .25s var(--ease)}
+.social__link:hover{background:var(--ink);border-color:var(--ink);color:var(--paper);transform:translateY(-2px)}
+.social__link svg{width:16px;height:16px;display:block}
+@media(max-width:560px){.social__link{width:38px;height:38px}}
 .footer__col h4{font-family:var(--sans);font-size:.62rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 .8rem}
 .footer__col ul{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
 .footer__col a{transition:color .25s}
@@ -1142,6 +1147,20 @@ img,svg{display:block;max-width:100%}
           <a href="https://wa.me/5531988374248" target="_blank" rel="noopener"><span data-text="contatoWhats">(31) 98837-4248</span> <span aria-hidden="true">↗</span></a>
           <a href="mailto:contato@emotiss.com.br"><span data-text="contatoEmail">contato@emotiss.com.br</span> <span aria-hidden="true">↗</span></a>
         </div>
+        <div class="social" aria-label="Redes sociais da Emotiss">
+          <a class="social__link" data-social="instagram" href="https://www.instagram.com/emotiss.psicologia/" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.2 6.8h.01"/></svg>
+          </a>
+          <a class="social__link" data-social="facebook" hidden target="_blank" rel="noopener" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.4H8v3h2.5V21h3Z"/></svg>
+          </a>
+          <a class="social__link" data-social="linkedin" hidden target="_blank" rel="noopener" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.9 8.4H3.6V21h3.3V8.4ZM5.2 3a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8ZM21 13.9c0-3.7-2-5.4-4.6-5.4-2.1 0-3 1.2-3.6 2V8.4H9.5V21h3.3v-6.9c0-1.8.8-2.8 2.2-2.8 1.3 0 2 .9 2 2.8V21H21v-7.1Z"/></svg>
+          </a>
+          <a class="social__link" data-social="whatsapp" href="https://wa.me/5531988374248" target="_blank" rel="noopener" aria-label="WhatsApp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.6Z"/><path d="M8.7 8.2c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2 0 .4-.1.6l-.5.6c-.1.2-.1.3 0 .5.4.8 1.2 1.7 2.2 2.1.2.1.4.1.5-.1l.6-.6c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .6-.3 1.4-.7 1.7-.4.3-1.1.5-1.8.3-1.2-.3-2.9-1.2-4.2-2.5-1.3-1.3-2.2-3-2.5-4.2-.2-.7 0-1.4.3-1.8Z" fill="currentColor" stroke="none"/></svg>
+          </a>
+        </div>
       </div>
       <nav class="footer__col" aria-label="Navegação do rodapé">
         <h4>Navegação</h4>
@@ -1548,6 +1567,31 @@ img,svg{display:block;max-width:100%}
           link.href = 'https://wa.me/' + digits;
         }
       });
+    });
+
+    ['instagram', 'facebook', 'linkedin', 'whatsapp'].forEach(function (key) {
+      if (!Object.prototype.hasOwnProperty.call(texts, key)) return;
+      var el = document.querySelector('[data-social="' + key + '"]');
+      if (!el) return;
+      var v = String(texts[key] || '').trim();
+      if (!v) { el.hidden = true; el.removeAttribute('href'); return; }
+      if (!/^https?:\/\//i.test(v)) {
+        if (key === 'whatsapp') {
+          var dig = v.replace(/\D/g, '');
+          if (dig.length >= 10) {
+            if (dig.length <= 11) dig = '55' + dig;
+            v = 'https://wa.me/' + dig;
+          } else {
+            v = 'https://' + v.replace(/^\/+/, '');
+          }
+        } else if (key === 'instagram' && v.charAt(0) === '@') {
+          v = 'https://instagram.com/' + v.slice(1);
+        } else {
+          v = 'https://' + v.replace(/^\/+/, '');
+        }
+      }
+      el.href = v;
+      el.hidden = false;
     });
   }
 
