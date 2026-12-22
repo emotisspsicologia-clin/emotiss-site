@@ -260,6 +260,35 @@ img,svg{display:block;max-width:100%}
 .blog-card__link{margin-top:.4rem;font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
 .blog-card:hover .blog-card__link{color:var(--accent)}
 @media(max-width:760px){.blog-card{grid-template-columns:1fr}.blog-card__cover{min-height:0;aspect-ratio:16/10}}
+/* ---------- índice editorial ---------- */
+.blog-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 0;border-bottom:1px solid var(--line)}
+.blog-top__brand{font-family:var(--display);font-size:1.05rem;font-weight:500;letter-spacing:-.03em}
+.blog-top__brand span{color:var(--accent)}
+.blog-top__nav{display:flex;align-items:center;gap:.25rem;font-size:.62rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.blog-top__nav a{padding:.5rem .8rem;border-radius:999px;transition:background-color .25s,color .25s}
+.blog-top__nav a:hover{background:var(--paper-2)}
+.blog-top__nav a.is-cta{background:var(--ink);color:var(--paper)}
+.blog-top__nav a.is-cta:hover{background:var(--accent);color:var(--cream)}
+.blog-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:1.5rem clamp(2rem,5vw,5rem);align-items:end;padding-block:clamp(2.5rem,6vw,4.5rem)}
+.blog-head h1{font-family:var(--display);font-size:clamp(2.6rem,6.5vw,5.4rem);font-weight:500;line-height:.95;letter-spacing:-.045em;margin-top:.7rem}
+.blog-head__nota{max-width:34ch;justify-self:end;font-size:.9rem;line-height:1.6;color:var(--ink-soft)}
+.blog-index-shell{padding-block:clamp(1.5rem,3vw,2.5rem) clamp(3rem,6vw,5rem)}
+.blog-index-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:.8rem 0 .7rem;border-top:1px solid var(--line-strong)}
+.blog-index-count{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.blog-index{display:grid;gap:.7rem;margin-top:1.2rem}
+.blog-card--destaque{grid-template-columns:.95fr 1.05fr;min-height:340px}
+.blog-card--destaque .blog-card__cover{min-height:340px}
+.blog-card--destaque .blog-card__title{font-size:clamp(1.7rem,3vw,2.3rem)}
+.blog-card__tag{position:absolute;left:.8rem;top:.8rem;z-index:1;padding:.25rem .55rem;border-radius:999px;background:rgba(251,248,241,.82);backdrop-filter:blur(6px);font-size:.48rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.blog-linha{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:1rem;align-items:center;padding:.9rem .2rem;border-top:1px solid var(--line);transition:padding .25s var(--ease)}
+.blog-linha:hover{padding-left:.6rem}
+.blog-linha__data{font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.blog-linha__t{font-family:var(--display);font-size:1rem;font-weight:500;letter-spacing:-.02em}
+.blog-linha__go{font-size:.8rem;color:var(--ink-soft);transition:transform .25s,color .25s}
+.blog-linha:hover .blog-linha__go{transform:translate(2px,-2px);color:var(--accent)}
+.blog-index-vazio{padding:1.2rem 0;font-size:.8rem;color:var(--ink-soft)}
+@media(max-width:820px){.blog-head{grid-template-columns:1fr}.blog-head__nota{justify-self:start}}
+@media(max-width:760px){.blog-card--destaque{grid-template-columns:1fr}.blog-card--destaque .blog-card__cover{min-height:0;aspect-ratio:16/10}.blog-linha{grid-template-columns:56px minmax(0,1fr) auto}.blog-top__nav a:not(.is-cta){display:none}}
 </style>
 </head>
 <body>
@@ -268,50 +297,38 @@ img,svg{display:block;max-width:100%}
 
 <main>
 
-  <!-- capa -->
-  <header class="cover">
-    <img class="cover__bg" src="img/espaco-luz.jpg" alt="" width="2000" height="1333">
-    <div class="cover__veil"></div>
-
-    <div class="cover__top glass">
-      <a class="cover__brand" href="index.html">Emotiss<span>.</span></a>
-      <nav class="cover__nav" aria-label="Blog">
-        <a href="index.html">Início</a>
-        <a class="is-cta" href="https://siage.emotiss.com.br/" target="_blank" rel="noopener">Agendar <span aria-hidden="true">↗</span></a>
-      </nav>
-    </div>
-
-    <div class="cover__card glass">
-      <p class="cover__kicker">Blog Emotiss · Saúde &amp; Psicologia</p>
-      <h1 class="cover__title">Textos para ler com calma.</h1>
-      <p class="cover__excerpt">Psicologia, saúde mental e o cuidado que acontece no dia a dia.</p>
-      <div class="cover__actions">
-        <a class="pill pill--glass" href="#publicacoes">Ver publicações <span aria-hidden="true">↓</span></a>
-        <a class="pill pill--outline" href="https://wa.me/5531988374248" target="_blank" rel="noopener">Falar no WhatsApp <span aria-hidden="true">↗</span></a>
-      </div>
-    </div>
-
-    <div class="cover__foot">
-      <span>Por Equipe Emotiss</span>
-      <span>Belo Horizonte · on-line no Brasil</span>
-    </div>
+  <!-- topo -->
+  <header class="blog-top shell">
+    <a class="blog-top__brand" href="index.html">Emotiss<span>.</span></a>
+    <nav class="blog-top__nav" aria-label="Blog">
+      <a href="index.html">Início</a>
+      <a href="index.html#faq">FAQ</a>
+      <a class="is-cta" href="https://siage.emotiss.com.br/" target="_blank" rel="noopener">Agendar <span aria-hidden="true">↗</span></a>
+    </nav>
   </header>
 
-  <!-- índice -->
-  <section class="article shell" id="publicacoes">
-    <header class="article__head">
-      <span><span class="n">01</span> · Blog Emotiss</span>
-      <span>1 publicação</span>
-    </header>
+  <section class="blog-head shell">
+    <div>
+      <p class="eyebrow">Blog Emotiss · Saúde &amp; Psicologia</p>
+      <h1>Textos para ler<br>com calma.</h1>
+    </div>
+    <p class="blog-head__nota">Psicologia, saúde mental e o cuidado que acontece no dia a dia. Leia sem pressa.</p>
+  </section>
 
-    <h2 class="blog-index__title reveal">Publicações.</h2>
+  <!-- índice -->
+  <section class="blog-index-shell shell" id="publicacoes">
+    <div class="blog-index-head">
+      <span class="eyebrow">Publicações</span>
+      <span class="blog-index-count">1 texto</span>
+    </div>
     <div class="blog-index">
-      <a class="blog-card reveal" href="post.html">
+      <a class="blog-card blog-card--destaque reveal" href="post.html">
         <span class="blog-card__cover">
           <img src="img/espaco-luz.jpg" alt="" width="2000" height="1333" loading="lazy">
+          <span class="blog-card__tag">Destaque</span>
         </span>
         <span class="blog-card__body">
-          <span class="blog-card__meta">Psicologia · 1 de dezembro · 4 min de leitura</span>
+          <span class="blog-card__meta">Psicologia · 22 dez 2026 · 4 min de leitura</span>
           <span class="blog-card__title">Boas vindas à Emotiss.</span>
           <span class="blog-card__excerpt">Uma história que começou com o propósito de reunir ciência e acolhimento.</span>
           <span class="blog-card__link">Ler publicação <span aria-hidden="true">→</span></span>
@@ -427,19 +444,29 @@ img,svg{display:block;max-width:100%}
     var wrap = document.querySelector('.blog-index');
     if (!wrap) return;
     var esc = EmotissContent.esc;
-    wrap.innerHTML = posts.map(function (p) {
-      return '<a class="blog-card" href="post.html?post=' + encodeURIComponent(p.id) + '">' +
-        '<span class="blog-card__cover">' + (p.cover ? '<img src="' + esc(p.cover) + '" alt="" loading="lazy">' : '') + '</span>' +
-        '<span class="blog-card__body">' +
-          '<span class="blog-card__meta">' + esc(p.category || 'Blog Emotiss') + (p.updatedAt ? ' · ' + EmotissContent.formatDate(p.updatedAt) : '') + '</span>' +
-          '<span class="blog-card__title">' + esc(p.title) + '</span>' +
-          '<span class="blog-card__excerpt">' + esc(p.excerpt) + '</span>' +
-          '<span class="blog-card__link">Ler publicação <span aria-hidden="true">→</span></span>' +
-        '</span>' +
+    wrap.innerHTML = posts.length ? posts.map(function (p, i) {
+      var link = 'post.html?post=' + encodeURIComponent(p.id);
+      var capa = p.cover ? '<img src="' + esc(p.cover) + '" alt="" loading="lazy">' : '';
+      var meta = esc(p.category || 'Blog Emotiss') + (p.updatedAt ? ' · ' + EmotissContent.formatDate(p.updatedAt) : '');
+      if (i === 0) {
+        return '<a class="blog-card blog-card--destaque" href="' + link + '">' +
+          '<span class="blog-card__cover">' + capa + '<span class="blog-card__tag">Destaque</span></span>' +
+          '<span class="blog-card__body">' +
+            '<span class="blog-card__meta">' + meta + '</span>' +
+            '<span class="blog-card__title">' + esc(p.title) + '</span>' +
+            '<span class="blog-card__excerpt">' + esc(p.excerpt) + '</span>' +
+            '<span class="blog-card__link">Ler publicação <span aria-hidden="true">→</span></span>' +
+          '</span>' +
+        '</a>';
+      }
+      return '<a class="blog-linha" href="' + link + '">' +
+        '<span class="blog-linha__data">' + (p.updatedAt ? EmotissContent.formatDate(p.updatedAt) : '') + '</span>' +
+        '<span class="blog-linha__t">' + esc(p.title) + '</span>' +
+        '<span class="blog-linha__go" aria-hidden="true">↗</span>' +
       '</a>';
-    }).join('');
-    var count = document.querySelector('.article__head > span:last-child');
-    if (count) count.textContent = posts.length === 1 ? '1 publicação' : posts.length + ' publicações';
+    }).join('') : '<p class="blog-index-vazio">Nenhuma publicação ainda.</p>';
+    var count = document.querySelector('.blog-index-count');
+    if (count) count.textContent = posts.length === 1 ? '1 texto' : posts.length + ' textos';
   }
   EmotissContent.load().then(render);
   EmotissContent.onChange(function (data) { if (data) render(data); });
