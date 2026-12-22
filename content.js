@@ -25,11 +25,18 @@
   }
 
   var ALLOWED = {
-    P: [], BR: [], STRONG: [], B: [], EM: [], I: [], U: [],
-    H2: [], H3: [], H4: [], UL: [], OL: [], LI: [],
-    BLOCKQUOTE: [], FIGURE: [], FIGCAPTION: [],
+    P: ['align'], BR: [], STRONG: [], B: [], EM: [], I: [], U: [], S: [], STRIKE: [],
+    H2: ['align'], H3: ['align'], H4: ['align'], UL: [], OL: [], LI: [],
+    BLOCKQUOTE: ['align'], FIGURE: [], FIGCAPTION: [], SPAN: [], DIV: ['align'],
     IMG: ['src', 'alt', 'title', 'width', 'height'],
     A: ['href', 'title'], HR: [], CODE: [], PRE: []
+  };
+  var PERIGOSOS = { SCRIPT: 1, STYLE: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, FORM: 1, INPUT: 1, BUTTON: 1, SELECT: 1, TEXTAREA: 1, META: 1, LINK: 1, BASE: 1, SVG: 1, MATH: 1 };
+  var STYLE_OK = {
+    'text-align': /^(left|center|right|justify)$/,
+    'font-size': /^(xx-small|x-small|small|medium|large|x-large|xx-large|xxx-large|0\.92rem)$/,
+    'font-weight': /^(normal|bold|[1-9]00)$/,
+    'font-style': /^(normal|italic)$/
   };
 
   function sanitize(html) {
@@ -40,9 +47,29 @@
     Array.prototype.slice.call(root.querySelectorAll('*')).forEach(function (el) {
       if (!root.contains(el)) return;
       var allowedAttrs = ALLOWED[el.tagName];
-      if (!allowedAttrs) { el.remove(); return; }
+      if (!allowedAttrs) {
+        if (PERIGOSOS[el.tagName]) { el.remove(); return; }
+        var pai = el.parentNode;
+        while (el.firstChild) pai.insertBefore(el.firstChild, el);
+        el.remove();
+        return;
+      }
       Array.prototype.slice.call(el.attributes).forEach(function (attr) {
-        if (allowedAttrs.indexOf(attr.name) === -1) el.removeAttribute(attr.name);
+        if (attr.name === 'style') {
+          var manter = [];
+          attr.value.split(';').forEach(function (dec) {
+            var idx = dec.indexOf(':');
+            if (idx < 1) return;
+            var prop = dec.slice(0, idx).trim().toLowerCase();
+            var val = dec.slice(idx + 1).trim().toLowerCase();
+            if (STYLE_OK[prop] && STYLE_OK[prop].test(val)) manter.push(prop + ': ' + val);
+          });
+          if (manter.length) el.setAttribute('style', manter.join('; '));
+          else el.removeAttribute('style');
+          return;
+        }
+        if (allowedAttrs.indexOf(attr.name) === -1) { el.removeAttribute(attr.name); return; }
+        if (attr.name === 'align' && !/^(left|center|right|justify)$/i.test(attr.value)) el.removeAttribute('align');
       });
       if (el.tagName === 'A') {
         var href = (el.getAttribute('href') || '').trim();

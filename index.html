@@ -92,6 +92,9 @@ img,svg{display:block;max-width:100%}
 
 .skip{position:absolute;left:1rem;top:-4rem;z-index:100;background:var(--ink);color:var(--paper);padding:.6rem 1rem;border-radius:8px;font-size:.85rem;transition:top .2s}
 .skip:focus{top:1rem}
+.back-admin{position:fixed;left:1rem;bottom:1rem;z-index:70;display:inline-flex;align-items:center;gap:.4rem;padding:.55rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:rgba(244,239,229,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--ink);font-size:.56rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 18px 34px -28px rgba(18,17,16,.6);transition:background-color .25s,color .25s}
+.back-admin:hover{background:var(--ink);color:var(--paper)}
+.back-admin[hidden]{display:none !important}
 
 .logo{display:inline-flex;align-items:center;line-height:1}
 .logo__mark{position:relative;display:block;width:50px;height:50px;overflow:hidden}
@@ -550,6 +553,7 @@ img,svg{display:block;max-width:100%}
 <body>
 
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<a class="back-admin" id="back-admin" href="admin.html" hidden>← Voltar à central</a>
 
 <header class="masthead" id="masthead">
   <div class="masthead__inner">
@@ -1291,6 +1295,9 @@ img,svg{display:block;max-width:100%}
     try { popupSeen = sessionStorage.getItem('emotiss-popup') === 'closed'; } catch (e) {}
     if (!popupSeen) window.setTimeout(openPopup, 1400);
   }
+
+  var backAdmin = document.getElementById('back-admin');
+  if (backAdmin && /[?&]from=admin(&|$)/.test(location.search)) backAdmin.hidden = false;
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
