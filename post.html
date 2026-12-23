@@ -301,13 +301,16 @@ img,svg{display:block;max-width:100%}
 .cover--revista .cover__nav a:hover{background:var(--paper-2)}
 .cover--revista .cover__nav a.is-cta{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .cover--revista .cover__nav a.is-cta:hover{background:var(--accent);border-color:var(--accent);color:var(--cream)}
-.revista{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(1.5rem,4vw,4rem);align-items:center;padding-block:clamp(2.5rem,6vw,5rem)}
+.revista{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(1.5rem,4vw,4rem);align-items:center;padding-block:clamp(2.5rem,6vw,5rem)}
 .revista__text{display:flex;flex-direction:column;align-items:flex-start;gap:1rem;min-width:0}
 .revista .cover__title{margin:0;font-size:clamp(2.4rem,5.4vw,4.8rem);line-height:.95;letter-spacing:-.045em;color:var(--ink)}
 .revista .cover__kicker{color:var(--ink-soft)}
 .revista .cover__excerpt{margin:0;max-width:44ch;color:var(--ink-soft)}
 .revista .cover__meta{margin-top:0;color:var(--ink-soft)}
-.revista .cover__meta span:not(:first-child)::before{color:var(--line-strong)}
+.revista .cover__meta span:not(:first-child)::before{content:none;margin:0}
+.revista .cover__meta span + span{padding-left:.7rem;border-left:1px solid var(--line)}
+.cover__autor{color:var(--ink)}
+.cover__avatar{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--cream);font-family:var(--display);font-size:.55rem;letter-spacing:0}
 .revista .cover__actions{margin-top:.2rem;display:flex;gap:.5rem;flex-wrap:wrap}
 .revista .pill--outline{border-color:var(--line-strong);color:var(--ink)}
 .revista .pill--outline:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
@@ -316,13 +319,21 @@ img,svg{display:block;max-width:100%}
 .revista__glass{position:absolute;left:clamp(-1.5rem,-1vw,-.5rem);right:1rem;bottom:1rem;padding:.9rem 1rem;border-radius:14px;border:1px solid rgba(255,255,255,.6);background:rgba(251,248,241,.82);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 24px 40px -30px rgba(18,17,16,.5);display:grid;gap:.15rem}
 .revista__glass b{font-family:var(--display);font-size:1.2rem;font-weight:500}
 .revista__glass span{font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
-.article__assinatura{max-width:700px;margin:clamp(2rem,4vw,3rem) auto 0;display:grid;gap:1.1rem}
+.prose{max-width:760px;background:#FFFDF8;border:1px solid var(--line);border-radius:calc(var(--radius) + 8px);padding:clamp(1.3rem,4vw,2.6rem);box-shadow:0 30px 60px -55px rgba(18,17,16,.45)}
+.article__assinatura{max-width:760px;margin:clamp(2rem,4vw,3rem) auto 0;display:grid;gap:1.1rem}
 .article__assinatura .author-card{padding-top:1.2rem}
 .article__assinatura .post-tools{border-top:0;padding-top:0}
 @media(max-width:820px){
   .revista{grid-template-columns:1fr}
   .revista__media{aspect-ratio:16/10}
   .revista__glass{left:.8rem;right:.8rem;bottom:.8rem}
+}
+@media print{
+  .article__head,.share-rail,.cover__progress,.social{display:none !important}
+  .prose{background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important}
+  .article__assinatura{max-width:none;margin-top:8mm}
+  .print-head{top:-24mm}
+  .print-foot{bottom:-20mm}
 }
 </style>
 </head>
@@ -365,7 +376,11 @@ img,svg{display:block;max-width:100%}
         <p class="cover__kicker">Blog Emotiss · Saúde &amp; Psicologia</p>
         <h1 class="cover__title">Boas vindas à Emotiss.</h1>
         <p class="cover__excerpt">Uma história que começou com o propósito de reunir ciência e acolhimento.</p>
-        <div class="cover__meta"><span>Por Equipe Emotiss</span><span>22 dez 2026</span><span>4 min de leitura</span></div>
+        <div class="cover__meta">
+          <span class="cover__autor"><span class="cover__avatar" aria-hidden="true">E</span>Equipe Emotiss</span>
+          <span>22 dez 2026</span>
+          <span>4 min de leitura</span>
+        </div>
         <div class="cover__actions">
           <a class="pill pill--ink" href="#artigo">Ler artigo <span aria-hidden="true">↓</span></a>
           <a class="pill pill--outline" href="https://wa.me/5531988374248" target="_blank" rel="noopener">Falar no WhatsApp <span aria-hidden="true">↗</span></a>
@@ -599,20 +614,27 @@ img,svg{display:block;max-width:100%}
     set('.cover__title', post.title);
     set('.cover__excerpt', post.excerpt || '');
     set('.cover__kicker', 'Blog Emotiss · ' + (post.category || 'Saúde & Psicologia'));
+    var autores = data.authors || (data.author ? [data.author] : []);
+    var autor = autores.filter(function (a) { return a.id === post.authorId; })[0] || autores[0] || data.author || {};
     set('.print-title h1', post.title);
-    set('.print-title__meta', (EmotissContent.formatDate(post.updatedAt) || '') + ' · por ' + ((data.author && data.author.name) || 'Equipe Emotiss'));
+    set('.print-title__meta', (EmotissContent.formatDate(post.updatedAt) || '') + ' · por ' + (autor.name || 'Equipe Emotiss'));
     var coverBg = document.querySelector('.cover__bg');
     if (coverBg && post.cover) coverBg.src = post.cover;
     var headCat = document.querySelector('.article__head > span:last-child');
     if (headCat) headCat.textContent = post.category || 'Blog Emotiss';
     var prose = document.querySelector('.prose');
     if (prose && post.body) prose.innerHTML = EmotissContent.sanitize(post.body);
-    var foot = document.querySelector('.cover__foot span');
-    if (foot) foot.textContent = 'Por ' + ((data.author && data.author.name) || 'Equipe Emotiss');
-    if (data.author) {
-      set('.author-card h2', data.author.name || 'Equipe Emotiss');
-      set('.author-card p', (data.author.role || 'Psicologia clínica') + ' · Belo Horizonte, MG');
-      set('.author-card__crp', data.author.crp || '');
+    var autorSpan = document.querySelector('.cover__autor');
+    if (autorSpan) {
+      var letra = (autor.name || 'E').trim().charAt(0).toUpperCase();
+      autorSpan.innerHTML = '<span class="cover__avatar" aria-hidden="true">' + EmotissContent.esc(letra) + '</span>' + EmotissContent.esc(autor.name || 'Equipe Emotiss');
+    }
+    set('.author-card h2', autor.name || 'Equipe Emotiss');
+    set('.author-card p', (autor.role || 'Psicologia clínica') + ' · Belo Horizonte, MG');
+    set('.author-card__crp', autor.crp || '');
+    if (autor.photo) {
+      var mark = document.querySelector('.author-card__mark img');
+      if (mark) mark.src = autor.photo;
     }
   });
 })();
