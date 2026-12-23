@@ -14,44 +14,95 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=6">
 <style>
   :root{
-    --gutter:clamp(20px,4.5vw,56px);--maxw:820px;
+    --gutter:clamp(18px,4vw,48px);--maxw:1140px;
     --sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
     --display:"Manrope","Figtree",system-ui,sans-serif;
     --paper:#F4EFE5;--paper-2:#EAE2D3;--ink:#121110;--ink-soft:#6E6960;
-    --line:rgba(18,17,16,.16);--line-strong:rgba(18,17,16,.34);--accent:#C7603A;--cream:#F5F1E7;
+    --line:rgba(18,17,16,.15);--line-strong:rgba(18,17,16,.32);--accent:#C7603A;--cream:#F5F1E7;
+    --ease:cubic-bezier(.22,.61,.21,1);
   }
   *{box-sizing:border-box}
-  body{margin:0;background:linear-gradient(180deg,#F7F3EA,#F4EFE5 30%,#F1EADD);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
+  body{margin:0;background:radial-gradient(900px 600px at 85% 0%,rgba(199,96,58,.09),transparent 60%),linear-gradient(180deg,#F7F3EA,#F4EFE5 30%,#F1EADD);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
   h1,h2{font-family:var(--display);font-weight:500;letter-spacing:-.02em;margin:0;line-height:1.15}
   p{margin:0}
   a{color:inherit}
   .shell{width:min(var(--maxw),calc(100% - 2 * var(--gutter)));margin-inline:auto}
-  .top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.2rem 0;border-bottom:1px solid var(--line)}
+  .eyebrow{font-size:.56rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft)}
+
+  .top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 0;border-bottom:1px solid var(--line)}
   .logo{height:34px;width:auto}
-  .top nav{display:flex;gap:1.2rem;font-size:.66rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
-  .top nav a{text-decoration:none;opacity:.8}
-  .top nav a:hover{opacity:1;color:var(--accent)}
-  main{padding-block:clamp(3rem,8vw,6rem)}
-  .kicker{font-size:.6rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft)}
-  h1{margin-top:.8rem;font-size:clamp(2.2rem,6vw,4rem);text-wrap:balance}
-  .lead{margin-top:1.2rem;max-width:52ch;font-size:1.02rem;color:var(--ink-soft)}
-  .updated{margin-top:1rem;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
-  article{margin-top:clamp(2.5rem,6vw,4rem);display:grid;gap:2rem}
-  section{display:grid;gap:.7rem;padding-top:1.6rem;border-top:1px solid var(--line)}
-  h2{font-size:clamp(1.15rem,2.4vw,1.35rem)}
-  p,li{font-size:.94rem;color:var(--ink-soft)}
-  strong{color:var(--ink);font-weight:600}
-  ul{margin:0;padding-left:1.2rem;display:grid;gap:.35rem}
-  .box{border:1px solid var(--line-strong);border-radius:16px;padding:1.1rem 1.2rem;background:rgba(251,248,241,.6)}
+  .top nav{display:flex;gap:1.2rem;font-size:.64rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+  .top nav a{text-decoration:none;opacity:.75;transition:opacity .2s,color .2s}
+  .top nav a:hover,.top nav a.is-on{opacity:1;color:var(--accent)}
+
+  .hero{padding-block:clamp(2.5rem,6vw,4.5rem) clamp(1.2rem,3vw,2rem);max-width:920px}
+  .hero h1{margin-top:.7rem;font-size:clamp(2.6rem,6.8vw,5.4rem);line-height:.94;letter-spacing:-.05em;text-wrap:balance}
+  .hero .lead{margin-top:1.1rem;max-width:56ch;font-size:1.02rem;color:var(--ink-soft)}
+  .hero__meta{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:1.2rem}
+  .chip{display:inline-flex;align-items:center;gap:.35rem;padding:.32rem .6rem;border:1px solid var(--line);border-radius:999px;font-size:.52rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);background:rgba(251,248,241,.55)}
+  .chip--on{border-color:rgba(199,96,58,.35);color:var(--accent);background:rgba(199,96,58,.06)}
+
+  .resumo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin-top:clamp(1.5rem,3vw,2.2rem)}
+  .resumo__card{border:1px solid var(--line);border-radius:15px;padding:.9rem 1rem;background:linear-gradient(150deg,rgba(255,253,248,.82),rgba(255,253,248,.5));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+  .resumo__card b{display:block;margin-top:.2rem;font-family:var(--display);font-size:.86rem;font-weight:500;letter-spacing:-.02em}
+  .resumo__card p{margin-top:.2rem;font-size:.66rem;line-height:1.45;color:var(--ink-soft)}
+  .resumo__card a{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(199,96,58,.4);text-underline-offset:.15em}
+
+  .docs{display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(1.2rem,3vw,2.4rem);align-items:start;margin-top:clamp(2rem,4vw,3rem)}
+  .toc{position:sticky;top:24px;min-width:0}
+  .toc summary{list-style:none;cursor:pointer;font-size:.54rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.6rem}
+  .toc summary::-webkit-details-marker{display:none}
+  .toc nav{display:grid;gap:.05rem}
+  .toc a{display:block;padding:.3rem 0 .3rem .6rem;border-left:1px solid var(--line);font-size:.68rem;line-height:1.35;color:var(--ink-soft);text-decoration:none;transition:color .2s,border-color .2s,padding .2s}
+  .toc a:hover,.toc a.is-on{color:var(--ink);border-color:var(--accent);padding-left:.75rem}
+
+  .doc{background:#FFFDF8;border:1px solid var(--line);border-radius:22px;padding:clamp(1.3rem,4vw,3rem);box-shadow:0 40px 80px -70px rgba(18,17,16,.5);min-width:0}
+  .doc section{display:grid;gap:.7rem;padding-top:1.5rem;border-top:1px solid var(--line);scroll-margin-top:1.5rem}
+  .doc section:first-child{padding-top:0;border-top:0}
+  .doc h2{display:flex;align-items:baseline;gap:.6rem;font-size:clamp(1.1rem,2vw,1.3rem)}
+  .doc h2 .n{font-family:var(--display);font-size:.6rem;font-weight:600;letter-spacing:.1em;color:var(--accent);flex:none}
+  .doc p,.doc li{font-size:.92rem;line-height:1.75;color:#4E4941}
+  .doc strong{color:var(--ink);font-weight:600}
+  .doc ul{margin:0;padding-left:1.1rem;display:grid;gap:.35rem}
+  .doc a{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(199,96,58,.4);text-underline-offset:.18em;transition:color .2s,text-decoration-color .2s}
+  .doc a:hover{color:var(--accent);text-decoration-color:var(--accent)}
+  .box{border:1px solid rgba(199,96,58,.25);border-left:3px solid var(--accent);border-radius:12px;padding:1rem 1.1rem;background:rgba(199,96,58,.06);margin-top:.2rem}
   .box p{color:var(--ink)}
-  footer{border-top:1px solid var(--line-strong);padding:1.4rem 0 2rem;font-size:.68rem;color:var(--ink-soft)}
+  .doc__foot{display:flex;align-items:center;justify-content:space-between;gap:.8rem 1.5rem;flex-wrap:wrap;margin-top:2rem;padding-top:1.2rem;border-top:1px solid var(--line);font-size:.62rem;color:var(--ink-soft)}
+  .doc__foot a{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(199,96,58,.4);text-underline-offset:.15em}
+
+  footer{border-top:1px solid var(--line-strong);padding:1.4rem 0 2rem;font-size:.68rem;color:var(--ink-soft);margin-top:clamp(2.5rem,6vw,4rem)}
   .foot{display:flex;justify-content:space-between;gap:.6rem 2rem;flex-wrap:wrap}
   .foot nav{display:flex;gap:1rem;flex-wrap:wrap}
+  .foot a{text-decoration:none}
   .foot a:hover{color:var(--ink)}
-  @media(max-width:560px){.top nav{display:none} .top{padding:.9rem 0} .logo{height:30px}}
+
+  @media(max-width:900px){
+    .docs{grid-template-columns:1fr}
+    .toc{position:static;border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem;background:rgba(255,253,248,.6)}
+    .toc nav{grid-template-columns:1fr 1fr;gap:.1rem .8rem}
+    .resumo{grid-template-columns:1fr}
+  }
+  @media(max-width:600px){
+    .toc nav{grid-template-columns:1fr}
+    .top nav{display:none}
+    .top{padding:.9rem 0}
+    .logo{height:30px}
+    .hero h1{font-size:clamp(2.3rem,11vw,3.2rem)}
+    .doc{border-radius:16px}
+  }
+  @media print{
+    .top,.toc,.resumo,.hero__meta,.foot{display:none !important}
+    body{background:#fff}
+    .hero{padding:0}
+    .docs{display:block;margin-top:0}
+    .doc{border:0;box-shadow:none;padding:0}
+    
+  }
 </style>
 </head>
 <body>
+
 <header class="shell top">
   <a href="index.html" aria-label="Emotiss — início"><img class="logo" src="img/emotiss-logo.svg" alt="Emotiss" width="156" height="48"></a>
   <nav aria-label="Navegação">
@@ -59,92 +110,142 @@
     <a href="blog.html">Blog</a>
     <a href="index.html#faq">FAQ</a>
     <a href="index.html#contato">Contato</a>
+    <a class="is-on" href="privacidade.html" aria-current="page">Privacidade</a>
   </nav>
 </header>
 
-<main class="shell">
-  <p class="kicker">Privacidade · LGPD</p>
-  <h1>Política de privacidade.</h1>
-  <p class="lead">Como a Emotiss trata dados pessoais no site e nos serviços de psicologia, e como você pode exercer os seus direitos.</p>
-  <p class="updated">Última atualização: 20 de dezembro de 2026</p>
+<main class="shell" id="topo">
+  <header class="hero">
+    <p class="eyebrow">Privacidade · LGPD</p>
+    <h1>Política de privacidade.</h1>
+    <p class="lead">Como a Emotiss trata dados pessoais no site e nos serviços de psicologia, e como você pode exercer os seus direitos.</p>
+    <div class="hero__meta">
+      <span class="chip chip--on">LGPD</span>
+      <span class="chip">Atualizada em 20 dez 2026</span>
+      <span class="chip">Belo Horizonte · on-line no Brasil</span>
+    </div>
+  </header>
 
-  <article>
-    <section>
-      <h2>1. Quem é a controladora</h2>
-      <p><strong>Emotiss Psicologia</strong>, com atuação em Belo Horizonte (MG) e on-line no Brasil. Contato para privacidade: <a href="mailto:contato@emotiss.com.br">contato@emotiss.com.br</a>.</p>
-      <p>Quando você usa o site, o SiAGE ou conversa com a clínica por WhatsApp ou e-mail, a Emotiss é a controladora dos seus dados pessoais.</p>
-    </section>
+  <div class="resumo">
+    <div class="resumo__card">
+      <p class="eyebrow">Dados de saúde</p>
+      <b>Proteção reforçada</b>
+      <p>Tratados com base em cuidado, obrigação legal e acesso limitado a quem participa do atendimento.</p>
+    </div>
+    <div class="resumo__card">
+      <p class="eyebrow">Seus direitos</p>
+      <b>Acesso, correção e exclusão</b>
+      <p>Portabilidade quando regulamentada, informação sobre compartilhamentos e revogação de consentimento.</p>
+    </div>
+    <div class="resumo__card">
+      <p class="eyebrow">Fale com a Emotiss</p>
+      <b><a href="mailto:contato@emotiss.com.br">contato@emotiss.com.br</a></b>
+      <p>Assunto “Privacidade”. Podemos pedir uma confirmação mínima de identidade antes de atender.</p>
+    </div>
+  </div>
 
-    <section>
-      <h2>2. Quais dados tratamos</h2>
-      <ul>
-        <li><strong>No site:</strong> não há cadastro nem formulário. O navegador guarda apenas preferências locais (como o popup já visto) e, na prévia da central, conteúdo editorial. O servidor de hospedagem pode registrar IP, data/hora e navegador do acesso.</li>
-        <li><strong>No SiAGE:</strong> nome, contato, dados de agendamento, informações de saúde, documentos e dados financeiros necessários ao atendimento.</li>
-        <li><strong>Por WhatsApp ou e-mail:</strong> nome, número, mensagens e arquivos que você escolher enviar.</li>
-        <li><strong>Financeiro e contratual:</strong> dados necessários para emissão de recibos e cumprimento de obrigações.</li>
-      </ul>
-    </section>
+  <div class="docs">
+    <aside class="toc" aria-label="Neste documento">
+      <details open>
+        <summary>Neste documento</summary>
+        <nav>
+          <a href="#sec-1">Quem é a controladora</a>
+          <a href="#sec-2">Quais dados tratamos</a>
+          <a href="#sec-3">Base legal</a>
+          <a href="#sec-4">Com quem compartilhamos</a>
+          <a href="#sec-5">Cookies</a>
+          <a href="#sec-6">Por quanto tempo guardamos</a>
+          <a href="#sec-7">Seus direitos</a>
+          <a href="#sec-8">Segurança</a>
+          <a href="#sec-9">Crianças e adolescentes</a>
+          <a href="#sec-10">Mudanças nesta política</a>
+        </nav>
+      </details>
+    </aside>
 
-    <section>
-      <h2>3. Por que e com qual base legal</h2>
-      <ul>
-        <li><strong>Prestação de cuidado em saúde:</strong> execução de serviço de saúde e tutela da saúde por profissionais habilitados (LGPD, art. 11, II, “f”).</li>
-        <li><strong>Agendamento, contrato e cobrança:</strong> execução de contrato e procedimentos preliminares (art. 7, V).</li>
-        <li><strong>Obrigações legais e regulatórias:</strong> cumprimento de obrigação legal (art. 7, II).</li>
-        <li><strong>Comunicações e melhoria do atendimento:</strong> legítimo interesse (art. 7, IX), sempre com minimização e respeito à confidencialidade clínica.</li>
-        <li><strong>Marketing ou envio de novidades:</strong> somente com consentimento (art. 7, I), quando aplicável.</li>
-      </ul>
-      <p>Dados de saúde são dados pessoais sensíveis e recebem proteção reforçada, com acesso limitado a quem participa do cuidado.</p>
-    </section>
+    <article class="doc">
+      <section id="sec-1">
+        <h2><span class="n">01</span> Quem é a controladora</h2>
+        <p><strong>Emotiss Psicologia</strong>, com atuação em Belo Horizonte (MG) e on-line no Brasil. Contato para privacidade: <a href="mailto:contato@emotiss.com.br">contato@emotiss.com.br</a>.</p>
+        <p>Quando você usa o site, o SiAGE ou conversa com a clínica por WhatsApp ou e-mail, a Emotiss é a controladora dos seus dados pessoais.</p>
+      </section>
 
-    <section>
-      <h2>4. Com quem compartilhamos</h2>
-      <p>Compartilhamos o mínimo necessário com fornecedores que operam a infraestrutura:</p>
-      <ul>
-        <li><strong>Google</strong> (Workspace, Apps Script, Sheets e Drive) para atendimento, agendamento e armazenamento.</li>
-        <li><strong>GitHub</strong> para hospedar o site e o código público.</li>
-        <li><strong>Cloudflare</strong> para DNS e e-mail do domínio.</li>
-        <li><strong>Resend</strong> para envio de e-mails do domínio.</li>
-        <li><strong>Registro.br</strong> para o registro do domínio.</li>
-        <li><strong>WhatsApp/Meta</strong> quando você escolhe falar com a clínica por esse canal.</li>
-      </ul>
-      <p>Não vendemos dados pessoais. Alguns desses fornecedores podem tratar dados fora do Brasil; nesses casos a Emotiss busca garantias contratuais e técnicas adequadas para a transferência internacional.</p>
-    </section>
+      <section id="sec-2">
+        <h2><span class="n">02</span> Quais dados tratamos</h2>
+        <ul>
+          <li><strong>No site:</strong> não há cadastro nem formulário. O navegador guarda apenas preferências locais (como o popup já visto) e, na prévia da central, conteúdo editorial. O servidor de hospedagem pode registrar IP, data/hora e navegador do acesso.</li>
+          <li><strong>No SiAGE:</strong> nome, contato, dados de agendamento, informações de saúde, documentos e dados financeiros necessários ao atendimento.</li>
+          <li><strong>Por WhatsApp ou e-mail:</strong> nome, número, mensagens e arquivos que você escolher enviar.</li>
+          <li><strong>Financeiro e contratual:</strong> dados necessários para emissão de recibos e cumprimento de obrigações.</li>
+        </ul>
+      </section>
 
-    <section>
-      <h2>5. Cookies e armazenamento local</h2>
-      <p>O site não usa cookies de publicidade nem rastreadores de terceiros. Usamos armazenamento local do navegador para lembrar preferências e, na ferramenta interna, para prévia de conteúdo. Você pode limpar esses dados nas configurações do navegador a qualquer momento.</p>
-    </section>
+      <section id="sec-3">
+        <h2><span class="n">03</span> Por que e com qual base legal</h2>
+        <ul>
+          <li><strong>Prestação de cuidado em saúde:</strong> execução de serviço de saúde e tutela da saúde por profissionais habilitados (LGPD, art. 11, II, “f”).</li>
+          <li><strong>Agendamento, contrato e cobrança:</strong> execução de contrato e procedimentos preliminares (art. 7, V).</li>
+          <li><strong>Obrigações legais e regulatórias:</strong> cumprimento de obrigação legal (art. 7, II).</li>
+          <li><strong>Comunicações e melhoria do atendimento:</strong> legítimo interesse (art. 7, IX), sempre com minimização e respeito à confidencialidade clínica.</li>
+          <li><strong>Marketing ou envio de novidades:</strong> somente com consentimento (art. 7, I), quando aplicável.</li>
+        </ul>
+        <p>Dados de saúde são dados pessoais sensíveis e recebem proteção reforçada, com acesso limitado a quem participa do cuidado.</p>
+      </section>
 
-    <section>
-      <h2>6. Por quanto tempo guardamos</h2>
-      <p>Os dados são mantidos pelo tempo necessário à prestação do serviço e pelos prazos legais aplicáveis, especialmente os de guarda de prontuário e documentos fiscais. Depois disso, são excluídos ou anonimizados de forma segura.</p>
-    </section>
+      <section id="sec-4">
+        <h2><span class="n">04</span> Com quem compartilhamos</h2>
+        <p>Compartilhamos o mínimo necessário com fornecedores que operam a infraestrutura:</p>
+        <ul>
+          <li><strong>Google</strong> (Workspace, Apps Script, Sheets e Drive) para atendimento, agendamento e armazenamento.</li>
+          <li><strong>GitHub</strong> para hospedar o site e o código público.</li>
+          <li><strong>Cloudflare</strong> para DNS e e-mail do domínio.</li>
+          <li><strong>Resend</strong> para envio de e-mails do domínio.</li>
+          <li><strong>Registro.br</strong> para o registro do domínio.</li>
+          <li><strong>WhatsApp/Meta</strong> quando você escolhe falar com a clínica por esse canal.</li>
+        </ul>
+        <p>Não vendemos dados pessoais. Alguns desses fornecedores podem tratar dados fora do Brasil; nesses casos a Emotiss busca garantias contratuais e técnicas adequadas para a transferência internacional.</p>
+      </section>
 
-    <section>
-      <h2>7. Seus direitos</h2>
-      <p>Nos termos da LGPD, você pode pedir confirmação de tratamento, acesso, correção, anonimização, bloqueio ou eliminação de dados desnecessários, portabilidade quando regulamentada, informação sobre compartilhamentos, e revogação de consentimento quando aplicável.</p>
-      <div class="box">
-        <p><strong>Como exercer:</strong> escreva para <a href="mailto:contato@emotiss.com.br">contato@emotiss.com.br</a> com o assunto “Privacidade”. Podemos pedir informação mínima para confirmar a sua identidade antes de atender.</p>
+      <section id="sec-5">
+        <h2><span class="n">05</span> Cookies e armazenamento local</h2>
+        <p>O site não usa cookies de publicidade nem rastreadores de terceiros. Usamos armazenamento local do navegador para lembrar preferências e, na ferramenta interna, para prévia de conteúdo. Você pode limpar esses dados nas configurações do navegador a qualquer momento.</p>
+      </section>
+
+      <section id="sec-6">
+        <h2><span class="n">06</span> Por quanto tempo guardamos</h2>
+        <p>Os dados são mantidos pelo tempo necessário à prestação do serviço e pelos prazos legais aplicáveis, especialmente os de guarda de prontuário e documentos fiscais. Depois disso, são excluídos ou anonimizados de forma segura.</p>
+      </section>
+
+      <section id="sec-7">
+        <h2><span class="n">07</span> Seus direitos</h2>
+        <p>Nos termos da LGPD, você pode pedir confirmação de tratamento, acesso, correção, anonimização, bloqueio ou eliminação de dados desnecessários, portabilidade quando regulamentada, informação sobre compartilhamentos, e revogação de consentimento quando aplicável.</p>
+        <div class="box">
+          <p><strong>Como exercer:</strong> escreva para <a href="mailto:contato@emotiss.com.br">contato@emotiss.com.br</a> com o assunto “Privacidade”. Podemos pedir informação mínima para confirmar a sua identidade antes de atender.</p>
+        </div>
+        <p>Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
+      </section>
+
+      <section id="sec-8">
+        <h2><span class="n">08</span> Segurança</h2>
+        <p>Adotamos controle de acesso, senhas fortes, autenticação em dois fatores nas contas administrativas, HTTPS, backups e limitação de acesso aos dados. Nenhum sistema é totalmente imune; em caso de incidente com risco relevante, comunicamos os titulares e a ANPD conforme a legislação.</p>
+      </section>
+
+      <section id="sec-9">
+        <h2><span class="n">09</span> Crianças e adolescentes</h2>
+        <p>O atendimento de crianças e adolescentes é feito com a participação dos responsáveis legais, respeitando o que for necessário para a proteção e a privacidade do paciente.</p>
+      </section>
+
+      <section id="sec-10">
+        <h2><span class="n">10</span> Mudanças nesta política</h2>
+        <p>Esta política pode ser atualizada para refletir mudanças no tratamento ou na legislação. A versão vigente estará sempre nesta página, com a data de atualização.</p>
+      </section>
+
+      <div class="doc__foot">
+        <span>Dúvidas sobre esta política? <a href="mailto:contato@emotiss.com.br">contato@emotiss.com.br</a></span>
+        <a href="#topo">Voltar ao topo ↑</a>
       </div>
-      <p>Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
-    </section>
-
-    <section>
-      <h2>8. Segurança</h2>
-      <p>Adotamos controle de acesso, senhas fortes, autenticação em dois fatores nas contas administrativas, HTTPS, backups e limitação de acesso aos dados. Nenhum sistema é totalmente imune; em caso de incidente com risco relevante, comunicamos os titulares e a ANPD conforme a legislação.</p>
-    </section>
-
-    <section>
-      <h2>9. Crianças e adolescentes</h2>
-      <p>O atendimento de crianças e adolescentes é feito com a participação dos responsáveis legais, respeitando o que for necessário para a proteção e a privacidade do paciente.</p>
-    </section>
-
-    <section>
-      <h2>10. Mudanças nesta política</h2>
-      <p>Esta política pode ser atualizada para refletir mudanças no tratamento ou na legislação. A versão vigente estará sempre nesta página, com a data de atualização.</p>
-    </section>
-  </article>
+    </article>
+  </div>
 </main>
 
 <footer>
@@ -159,5 +260,26 @@
     <span>CRP-04 | 85394 · 84918</span>
   </div>
 </footer>
+
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var alvos = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  links.forEach(function (a) {
+    a.addEventListener('click', function () {
+      var d = document.querySelector('.toc details');
+      if (d && window.matchMedia('(max-width:900px)').matches) d.removeAttribute('open');
+    });
+  });
+  if (!('IntersectionObserver' in window) || !alvos.length) return;
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      links.forEach(function (a) { a.classList.toggle('is-on', a.getAttribute('href') === '#' + en.target.id); });
+    });
+  }, { rootMargin: '-15% 0px -70% 0px' });
+  alvos.forEach(function (s) { io.observe(s); });
+})();
+</script>
 </body>
 </html>
