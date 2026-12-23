@@ -257,6 +257,8 @@ img,svg{display:block;max-width:100%}
 .blog-card__meta{font-size:.56rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
 .blog-card__title{font-family:var(--display);font-size:clamp(1.3rem,2.4vw,1.8rem);font-weight:500;letter-spacing:-.02em;line-height:1.08}
 .blog-card__excerpt{font-size:.88rem;line-height:1.6;color:var(--ink-soft);max-width:42ch}
+.blog-card__autor{display:inline-flex;align-items:center;gap:.4rem;margin-top:.2rem;font-size:.55rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.blog-card__avatar{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--cream);font-family:var(--display);font-size:.5rem;letter-spacing:0}
 .blog-card__link{margin-top:.4rem;font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
 .blog-card:hover .blog-card__link{color:var(--accent)}
 @media(max-width:760px){.blog-card{grid-template-columns:1fr}.blog-card__cover{min-height:0;aspect-ratio:16/10}}
@@ -287,6 +289,11 @@ img,svg{display:block;max-width:100%}
 .blog-linha__go{font-size:.8rem;color:var(--ink-soft);transition:transform .25s,color .25s}
 .blog-linha:hover .blog-linha__go{transform:translate(2px,-2px);color:var(--accent)}
 .blog-index-vazio{padding:1.2rem 0;font-size:.8rem;color:var(--ink-soft)}
+.blog-vazio{display:grid;place-items:center;gap:.35rem;padding:clamp(2rem,5vw,3.5rem) 1rem;text-align:center;border:1px dashed var(--line-strong);border-radius:18px;background:rgba(251,248,241,.5)}
+.blog-vazio img{width:38px;height:auto;opacity:.85}
+.blog-vazio b{font-family:var(--display);font-size:1rem;font-weight:500;letter-spacing:-.02em}
+.blog-vazio p{font-size:.75rem;color:var(--ink-soft);max-width:36ch}
+.blog-vazio .pill{margin-top:.5rem}
 @media(max-width:820px){.blog-head{grid-template-columns:1fr}.blog-head__nota{justify-self:start}}
 @media(max-width:760px){.blog-card--destaque{grid-template-columns:1fr}.blog-card--destaque .blog-card__cover{min-height:0;aspect-ratio:16/10}.blog-linha{grid-template-columns:56px minmax(0,1fr) auto}.blog-top__nav a:not(.is-cta){display:none}}
 </style>
@@ -331,6 +338,7 @@ img,svg{display:block;max-width:100%}
           <span class="blog-card__meta">Psicologia · 22 dez 2026 · 4 min de leitura</span>
           <span class="blog-card__title">Boas vindas à Emotiss.</span>
           <span class="blog-card__excerpt">Uma história que começou com o propósito de reunir ciência e acolhimento.</span>
+          <span class="blog-card__autor"><span class="blog-card__avatar">E</span>Equipe Emotiss</span>
           <span class="blog-card__link">Ler publicação <span aria-hidden="true">→</span></span>
         </span>
       </a>
@@ -444,17 +452,21 @@ img,svg{display:block;max-width:100%}
     var wrap = document.querySelector('.blog-index');
     if (!wrap) return;
     var esc = EmotissContent.esc;
+    var autores = data.authors || (data.author ? [data.author] : []);
     wrap.innerHTML = posts.length ? posts.map(function (p, i) {
       var link = 'post.html?post=' + encodeURIComponent(p.id);
       var capa = p.cover ? '<img src="' + esc(p.cover) + '" alt="" loading="lazy">' : '';
       var meta = esc(p.category || 'Blog Emotiss') + (p.updatedAt ? ' · ' + EmotissContent.formatDate(p.updatedAt) : '');
       if (i === 0) {
+        var autor = autores.filter(function (x) { return x.id === p.authorId; })[0] || autores[0] || {};
+        var nomeAutor = autor.name || 'Equipe Emotiss';
         return '<a class="blog-card blog-card--destaque" href="' + link + '">' +
           '<span class="blog-card__cover">' + capa + '<span class="blog-card__tag">Destaque</span></span>' +
           '<span class="blog-card__body">' +
             '<span class="blog-card__meta">' + meta + '</span>' +
             '<span class="blog-card__title">' + esc(p.title) + '</span>' +
             '<span class="blog-card__excerpt">' + esc(p.excerpt) + '</span>' +
+            '<span class="blog-card__autor"><span class="blog-card__avatar">' + esc(nomeAutor.charAt(0).toUpperCase()) + '</span>' + esc(nomeAutor) + '</span>' +
             '<span class="blog-card__link">Ler publicação <span aria-hidden="true">→</span></span>' +
           '</span>' +
         '</a>';
@@ -464,7 +476,7 @@ img,svg{display:block;max-width:100%}
         '<span class="blog-linha__t">' + esc(p.title) + '</span>' +
         '<span class="blog-linha__go" aria-hidden="true">↗</span>' +
       '</a>';
-    }).join('') : '<p class="blog-index-vazio">Nenhuma publicação ainda.</p>';
+    }).join('') : '<div class="blog-vazio"><img src="img/coral-icone.svg" alt="" aria-hidden="true"><b>Os primeiros textos estão a caminho.</b><p>Enquanto isso, fale com a gente ou conheça os serviços.</p><a class="pill pill--ink pill--sm" href="https://wa.me/5531988374248" target="_blank" rel="noopener">WhatsApp <span aria-hidden="true">↗</span></a></div>';
     var count = document.querySelector('.blog-index-count');
     if (count) count.textContent = posts.length === 1 ? '1 texto' : posts.length + ' textos';
   }

@@ -306,10 +306,11 @@ img,svg{display:block;max-width:100%}
 .revista .cover__title{margin:0;font-size:clamp(2.4rem,5.4vw,4.8rem);line-height:.95;letter-spacing:-.045em;color:var(--ink)}
 .revista .cover__kicker{color:var(--ink-soft)}
 .revista .cover__excerpt{margin:0;max-width:44ch;color:var(--ink-soft)}
-.revista .cover__meta{margin-top:0;color:var(--ink-soft)}
-.revista .cover__meta span:not(:first-child)::before{content:none;margin:0}
-.revista .cover__meta span + span{padding-left:.7rem;border-left:1px solid var(--line)}
-.cover__autor{color:var(--ink)}
+.revista .cover__meta{margin-top:1.1rem;display:flex;align-items:center;gap:.55rem;color:var(--ink-soft)}
+.revista .cover__meta span + span{padding-left:0;border-left:0}
+.cover__meta-txt{display:grid;gap:.05rem;line-height:1.2}
+.cover__autor{font-size:.6rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.cover__data{font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
 .cover__avatar{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--cream);font-family:var(--display);font-size:.55rem;letter-spacing:0}
 .revista .cover__actions{margin-top:.2rem;display:flex;gap:.5rem;flex-wrap:wrap}
 .revista .pill--outline{border-color:var(--line-strong);color:var(--ink)}
@@ -335,6 +336,33 @@ img,svg{display:block;max-width:100%}
   .print-head{top:-24mm}
   .print-foot{bottom:-20mm}
 }
+.leitura{display:grid;grid-template-columns:170px minmax(0,760px);gap:1.6rem;justify-content:center;align-items:start;margin-top:clamp(2rem,4vw,3rem)}
+.leitura .prose{margin:0}
+.leitura .article__assinatura{grid-column:2;max-width:none;margin-top:clamp(2rem,4vw,3rem)}
+.toc{position:sticky;top:100px;font-size:.64rem;min-width:0}
+.toc__details summary{list-style:none;cursor:pointer;font-size:.52rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.6rem}
+.toc__details summary::-webkit-details-marker{display:none}
+.toc__nav{display:grid;gap:.4rem}
+.toc__nav a{display:flex;gap:.45rem;color:var(--ink-soft);line-height:1.35;text-decoration:none;border-left:1px solid var(--line);padding-left:.55rem;transition:color .2s,border-color .2s}
+.toc__nav a:hover,.toc__nav a.is-on{color:var(--ink);border-color:var(--accent)}
+.toc__nav a span{font-size:.48rem;color:var(--accent);flex:none;padding-top:.12em}
+.relacionados{display:grid;gap:.7rem;padding-top:1.4rem;border-top:1px solid var(--line-strong)}
+.relacionados__grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.rel-card{display:grid;gap:.5rem;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#FFFDF8;transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+.rel-card:hover{transform:translateY(-3px);box-shadow:0 20px 36px -32px rgba(18,17,16,.5)}
+.rel-card__cover{display:block;aspect-ratio:16/9;background:var(--paper-2);overflow:hidden}
+.rel-card__cover img{width:100%;height:100%;object-fit:cover}
+.rel-card__body{display:grid;gap:.2rem;padding:.7rem .8rem .8rem}
+.rel-card__meta{font-size:.5rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.rel-card__title{font-family:var(--display);font-size:.85rem;font-weight:500;line-height:1.15;letter-spacing:-.02em}
+@media(max-width:1100px){
+  .leitura{grid-template-columns:minmax(0,1fr)}
+  .toc{position:static;border:1px solid var(--line);border-radius:12px;padding:.6rem .8rem;background:rgba(255,253,248,.6)}
+  .toc__nav{grid-template-columns:1fr 1fr;gap:.3rem .8rem}
+  .leitura .article__assinatura{grid-column:1}
+}
+@media(max-width:640px){.toc__nav{grid-template-columns:1fr}.relacionados__grid{grid-template-columns:1fr}}
+@media print{.leitura{display:block}.toc,.relacionados{display:none !important}}
 </style>
 </head>
 <body>
@@ -377,9 +405,8 @@ img,svg{display:block;max-width:100%}
         <h1 class="cover__title">Boas vindas à Emotiss.</h1>
         <p class="cover__excerpt">Uma história que começou com o propósito de reunir ciência e acolhimento.</p>
         <div class="cover__meta">
-          <span class="cover__autor"><span class="cover__avatar" aria-hidden="true">E</span>Equipe Emotiss</span>
-          <span>22 dez 2026</span>
-          <span>4 min de leitura</span>
+          <span class="cover__avatar" aria-hidden="true">E</span>
+          <span class="cover__meta-txt"><span class="cover__autor">Equipe Emotiss</span><span class="cover__data">22 dez 2026</span></span>
         </div>
         <div class="cover__actions">
           <a class="pill pill--ink" href="#artigo">Ler artigo <span aria-hidden="true">↓</span></a>
@@ -405,7 +432,14 @@ img,svg{display:block;max-width:100%}
       <span>Saúde &amp; Psicologia</span>
     </header>
 
-    <div class="prose">
+    <div class="leitura">
+      <aside class="toc" id="toc" aria-label="Índice do artigo">
+        <details class="toc__details" open>
+          <summary>Neste texto</summary>
+          <nav class="toc__nav" id="toc-nav"></nav>
+        </details>
+      </aside>
+      <div class="prose">
       <p class="lead reveal">Este é o primeiro de muitos textos: um espaço para pensar a saúde mental com cuidado, ciência e sem pressa.</p>
 
       <p class="reveal">A Emotiss nasceu do encontro de dois psicólogos clínicos, Gabriel Oliveira e Luana Amorim, que decidiram unir trajetórias para oferecer serviços psicológicos em Belo Horizonte e, também, on-line para todo o Brasil.</p>
@@ -463,6 +497,7 @@ img,svg{display:block;max-width:100%}
       </div>
       <span id="copy-status" class="sr-only" role="status" aria-live="polite"></span>
     </div>
+    </div>
   </article>
 
   <!-- citação -->
@@ -477,6 +512,11 @@ img,svg{display:block;max-width:100%}
 
   <!-- fim -->
   <section class="post-end shell">
+    <div class="relacionados" id="relacionados" hidden>
+      <p class="eyebrow">Continue lendo</p>
+      <div class="relacionados__grid" id="relacionados-grid"></div>
+    </div>
+
     <div class="cta-card cta-card--foto">
       <img class="cta-card__bg" src="img/espaco-luz.jpg" alt="" width="2000" height="1333" loading="lazy">
       <div class="cta-card__veil"></div>
@@ -621,10 +661,9 @@ img,svg{display:block;max-width:100%}
     var prose = document.querySelector('.prose');
     if (prose && post.body) prose.innerHTML = EmotissContent.sanitize(post.body);
     var autorSpan = document.querySelector('.cover__autor');
-    if (autorSpan) {
-      var letra = (autor.name || 'E').trim().charAt(0).toUpperCase();
-      autorSpan.innerHTML = '<span class="cover__avatar" aria-hidden="true">' + EmotissContent.esc(letra) + '</span>' + EmotissContent.esc(autor.name || 'Equipe Emotiss');
-    }
+    if (autorSpan) autorSpan.textContent = autor.name || 'Equipe Emotiss';
+    var avatarSpan = document.querySelector('.cover__avatar');
+    if (avatarSpan) avatarSpan.textContent = (autor.name || 'E').trim().charAt(0).toUpperCase();
     set('.author-card h2', autor.name || 'Equipe Emotiss');
     set('.author-card p', (autor.role || 'Psicologia clínica') + ' · Belo Horizonte, MG');
     set('.author-card__crp', autor.crp || '');
@@ -632,7 +671,65 @@ img,svg{display:block;max-width:100%}
       var mark = document.querySelector('.author-card__mark img');
       if (mark) mark.src = autor.photo;
     }
+    var relBox = document.getElementById('relacionados');
+    var relGrid = document.getElementById('relacionados-grid');
+    if (relBox && relGrid) {
+      var outros = EmotissContent.published(data).filter(function (p) { return p.id !== post.id; }).slice(0, 2);
+      if (outros.length) {
+        var escr = EmotissContent.esc;
+        relGrid.innerHTML = outros.map(function (p) {
+          return '<a class="rel-card" href="post.html?post=' + encodeURIComponent(p.id) + '">' +
+            '<span class="rel-card__cover">' + (p.cover ? '<img src="' + escr(p.cover) + '" alt="" loading="lazy">' : '') + '</span>' +
+            '<span class="rel-card__body"><span class="rel-card__meta">' + escr(p.category || 'Blog Emotiss') + '</span><span class="rel-card__title">' + escr(p.title) + '</span></span>' +
+          '</a>';
+        }).join('');
+        relBox.hidden = false;
+      }
+    }
+    if (window.montarToc) window.montarToc();
   });
+})();
+</script>
+
+<script>
+(function () {
+  function montar() {
+    var prose = document.querySelector('.prose');
+    var nav = document.getElementById('toc-nav');
+    var caixa = document.getElementById('toc');
+    if (!prose || !nav || !caixa) return;
+    var hs = Array.prototype.slice.call(prose.querySelectorAll('h2'));
+    if (!hs.length) { caixa.hidden = true; return; }
+    caixa.hidden = false;
+    nav.innerHTML = hs.map(function (h, i) {
+      if (!h.id) h.id = 'sec-' + (i + 1);
+      var num = h.querySelector('.n');
+      var rotulo = h.textContent.trim();
+      if (num) rotulo = rotulo.replace(num.textContent, '').trim();
+      return '<a href="#' + h.id + '"><span>' + (num ? num.textContent : ('0' + (i + 1)).slice(-2)) + '</span>' + rotulo + '</a>';
+    }).join('');
+    var links = Array.prototype.slice.call(nav.querySelectorAll('a'));
+    links.forEach(function (a) {
+      a.addEventListener('click', function () {
+        links.forEach(function (x) { x.classList.remove('is-on'); });
+        a.classList.add('is-on');
+      });
+    });
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          var ativo = links.filter(function (a) { return a.getAttribute('href') === '#' + en.target.id; })[0];
+          if (!ativo) return;
+          links.forEach(function (x) { x.classList.remove('is-on'); });
+          ativo.classList.add('is-on');
+        });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      hs.forEach(function (h) { io.observe(h); });
+    }
+  }
+  window.montarToc = montar;
+  montar();
 })();
 </script>
 
