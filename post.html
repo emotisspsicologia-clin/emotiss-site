@@ -316,9 +316,9 @@ img,svg{display:block;max-width:100%}
 .revista .pill--outline:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .revista__media{position:relative;margin:0;border-radius:clamp(16px,2.4vw,24px);aspect-ratio:4/4.6;background:var(--paper-2);min-width:0}
 .revista__media > img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
-.revista__glass{position:absolute;left:clamp(-1.5rem,-1vw,-.5rem);right:1rem;bottom:1rem;padding:.9rem 1rem;border-radius:14px;border:1px solid rgba(255,255,255,.6);background:rgba(251,248,241,.82);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 24px 40px -30px rgba(18,17,16,.5);display:grid;gap:.15rem}
-.revista__glass b{font-family:var(--display);font-size:1.2rem;font-weight:500}
-.revista__glass span{font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.revista__tempo{position:absolute;right:1.1rem;bottom:1.1rem;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(251,248,241,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.6);box-shadow:0 14px 24px -18px rgba(0,0,0,.6);color:var(--ink)}
+.revista__tempo::before{content:"";position:absolute;inset:5px;border-radius:50%;background:conic-gradient(var(--accent) 0 25%,rgba(18,17,16,.14) 25% 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0)}
+.revista__tempo b{position:relative;font-family:var(--display);font-size:.62rem;font-weight:600;letter-spacing:-.02em}
 .prose{max-width:760px;background:#FFFDF8;border:1px solid var(--line);border-radius:calc(var(--radius) + 8px);padding:clamp(1.3rem,4vw,2.6rem);box-shadow:0 30px 60px -55px rgba(18,17,16,.45)}
 .article__assinatura{max-width:760px;margin:clamp(2rem,4vw,3rem) auto 0;display:grid;gap:1.1rem}
 .article__assinatura .author-card{padding-top:1.2rem}
@@ -388,11 +388,7 @@ img,svg{display:block;max-width:100%}
       </div>
       <figure class="revista__media">
         <img src="img/espaco-luz.jpg" alt="" width="2000" height="1333">
-        <figcaption class="revista__glass">
-          <span>Leitura</span>
-          <b>4 min</b>
-          <span>Psicologia · Belo Horizonte</span>
-        </figcaption>
+        <figcaption class="revista__tempo" aria-label="4 minutos de leitura"><b>4 min</b></figcaption>
       </figure>
     </div>
   </header>
