@@ -420,7 +420,7 @@ img,svg{display:block;max-width:100%}
         <div class="cover__meta">
           <span class="cover__avatar" aria-hidden="true">E</span>
           <span class="cover__autor">Equipe Emotiss</span>
-          <span class="cover__data">22 dez 2026</span>
+          <span class="cover__data">22 dez 2026 · 10h30</span>
         </div>
         <div class="cover__actions">
           <a class="pill pill--ink" href="#artigo">Ler artigo <span aria-hidden="true">↓</span></a>
@@ -675,6 +675,12 @@ img,svg{display:block;max-width:100%}
     if (autorSpan) autorSpan.textContent = autor.name || 'Equipe Emotiss';
     var avatarSpan = document.querySelector('.cover__avatar');
     if (avatarSpan) avatarSpan.textContent = (autor.name || 'E').trim().charAt(0).toUpperCase();
+    var carimbo = post.publishedAt || post.updatedAt;
+    if (carimbo) {
+      var horaTxt = '';
+      try { horaTxt = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(carimbo)).replace(':', 'h'); } catch (e) {}
+      set('.cover__data', (EmotissContent.formatDate(carimbo) || '') + (horaTxt ? ' · ' + horaTxt : ''));
+    }
     set('.author-card h2', autor.name || 'Equipe Emotiss');
     set('.author-card p', (autor.role || 'Psicologia clínica') + ' · Belo Horizonte, MG');
     set('.author-card__crp', autor.crp || '');
