@@ -128,7 +128,8 @@ img,svg{display:block;max-width:100%}
 
 /* ---------- article ---------- */
 .article{padding-block:clamp(4rem,8vw,7rem)}
-.article__head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;max-width:700px;margin-inline:auto;border-top:1px solid var(--line-strong);padding-top:.8rem;font-size:.64rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
+.article__head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;max-width:956px;margin-inline:auto;border-top:1px solid var(--line-strong);padding-top:.8rem;font-size:.64rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
+@media(max-width:1100px){.article__head{max-width:none}}
 .article__head .n{color:var(--accent)}
 
 .prose{max-width:700px;margin:clamp(2.2rem,4vw,3.2rem) auto 0;font-size:clamp(1rem,1.15vw,1.075rem);line-height:1.8}
@@ -313,7 +314,6 @@ img,svg{display:block;max-width:100%}
 .revista .cover__excerpt{margin:0;max-width:44ch;color:var(--ink-soft)}
 .revista .cover__meta{margin-top:1.1rem;display:flex;align-items:center;gap:.55rem;color:var(--ink-soft)}
 .revista .cover__meta span + span{padding-left:0;border-left:0}
-.cover__meta-txt{display:grid;gap:.05rem;line-height:1.2}
 .cover__autor{font-size:.6rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
 .cover__data{font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
 .cover__avatar{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--cream);font-family:var(--display);font-size:.55rem;letter-spacing:0}
@@ -368,6 +368,14 @@ img,svg{display:block;max-width:100%}
 }
 @media(max-width:640px){.toc__nav{grid-template-columns:1fr}.relacionados__grid{grid-template-columns:1fr}}
 @media print{.leitura{display:block}.toc,.relacionados{display:none !important}}
+.quote-band--glass{min-height:0;margin-inline:var(--frame);padding:clamp(1.5rem,4vw,3.5rem) clamp(1rem,4vw,2rem);background:radial-gradient(90% 120% at 85% 0%,rgba(199,96,58,.16),transparent 60%),var(--paper);border-radius:clamp(18px,2.2vw,30px);color:var(--ink)}
+.quote-card--glass{position:relative;width:min(880px,100%);max-width:none;padding:clamp(1.4rem,4vw,2.8rem);border-radius:clamp(16px,2.5vw,24px);border:1px solid rgba(255,255,255,.65);background:linear-gradient(140deg,rgba(199,96,58,.22),rgba(255,255,255,.45) 55%,rgba(199,96,58,.12));backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);box-shadow:0 30px 60px -45px rgba(18,17,16,.5),inset 0 1px 0 rgba(255,255,255,.7);color:var(--ink);overflow:visible}
+.quote-card--glass::after{content:"";position:absolute;inset:-5px;border-radius:inherit;border:1px solid rgba(199,96,58,.45);animation:pulsoQuadro 3s var(--ease) infinite;pointer-events:none}
+@keyframes pulsoQuadro{0%{transform:scale(.995);opacity:.65}70%,100%{transform:scale(1.035);opacity:0}}
+.quote-card--glass blockquote{font-family:var(--display);font-size:clamp(1.2rem,2.6vw,1.9rem);line-height:1.3;letter-spacing:-.025em;font-weight:500}
+.quote-card--glass figcaption{margin-top:1.1rem;font-size:.58rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft)}
+@media (prefers-reduced-motion:reduce){.quote-card--glass::after{animation:none}}
+@media print{.quote-card--glass{background:none !important;border:0 !important;box-shadow:none !important;backdrop-filter:none !important;padding:0 !important}.quote-card--glass::after{display:none !important}}
 </style>
 </head>
 <body>
@@ -411,7 +419,8 @@ img,svg{display:block;max-width:100%}
         <p class="cover__excerpt">Uma história que começou com o propósito de reunir ciência e acolhimento.</p>
         <div class="cover__meta">
           <span class="cover__avatar" aria-hidden="true">E</span>
-          <span class="cover__meta-txt"><span class="cover__autor">Equipe Emotiss</span><span class="cover__data">22 dez 2026</span></span>
+          <span class="cover__autor">Equipe Emotiss</span>
+          <span class="cover__data">22 dez 2026</span>
         </div>
         <div class="cover__actions">
           <a class="pill pill--ink" href="#artigo">Ler artigo <span aria-hidden="true">↓</span></a>
@@ -506,10 +515,8 @@ img,svg{display:block;max-width:100%}
   </article>
 
   <!-- citação -->
-  <section class="quote-band" aria-label="Citação">
-    <img class="quote-band__bg" src="img/cadeira.jpg" alt="" width="1200" height="1800" loading="lazy">
-    <div class="quote-band__veil"></div>
-    <figure class="quote-card glass">
+  <section class="quote-band quote-band--glass" aria-label="Citação">
+    <figure class="quote-card quote-card--glass">
       <blockquote>“Esse é um espaço construído para ser seguro e direcionado a acolher as suas demandas com ética, cuidado e sensibilidade.”</blockquote>
       <figcaption>Emotiss. Psicologia Clínica</figcaption>
     </figure>
