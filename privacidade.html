@@ -49,11 +49,13 @@
   .resumo__card a{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(199,96,58,.4);text-underline-offset:.15em}
 
   .docs{display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(1.2rem,3vw,2.4rem);align-items:start;margin-top:clamp(2rem,4vw,3rem)}
-  .toc{position:sticky;top:24px;min-width:0}
+  .toc{position:sticky;top:24px;min-width:0;border:1px solid rgba(255,255,255,.85);border-radius:18px;padding:.95rem 1rem 1.05rem;background:linear-gradient(150deg,rgba(255,255,255,.62),rgba(255,255,255,.3));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 24px 48px -40px rgba(18,17,16,.6),inset 0 1px 0 rgba(255,255,255,.95);overflow:hidden}
+  .toc::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.45),transparent 42%);pointer-events:none}
+  .toc>*{position:relative}
   .toc summary{list-style:none;cursor:pointer;font-size:.54rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.6rem}
   .toc summary::-webkit-details-marker{display:none}
   .toc nav{display:grid;gap:.05rem}
-  .toc a{display:block;padding:.3rem 0 .3rem .6rem;border-left:1px solid var(--line);font-size:.68rem;line-height:1.35;color:var(--ink-soft);text-decoration:none;transition:color .2s,border-color .2s,padding .2s}
+  .toc a{display:block;padding:.3rem 0 .3rem .6rem;border-left:1px solid rgba(18,17,16,.14);font-size:.68rem;line-height:1.35;color:var(--ink-soft);text-decoration:none;transition:color .2s,border-color .2s,padding .2s}
   .toc a:hover,.toc a.is-on{color:var(--ink);border-color:var(--accent);padding-left:.75rem}
 
   .doc{background:#FFFDF8;border:1px solid var(--line);border-radius:22px;padding:clamp(1.3rem,4vw,3rem);box-shadow:0 40px 80px -70px rgba(18,17,16,.5);min-width:0}
@@ -79,7 +81,7 @@
 
   @media(max-width:900px){
     .docs{grid-template-columns:1fr}
-    .toc{position:static;border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem;background:rgba(255,253,248,.6)}
+    .toc{position:static;border:1px solid rgba(255,255,255,.85);border-radius:16px;padding:.8rem .95rem;background:linear-gradient(150deg,rgba(255,255,255,.6),rgba(255,255,255,.32));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 18px 38px -34px rgba(18,17,16,.55),inset 0 1px 0 rgba(255,255,255,.95)}
     .toc nav{grid-template-columns:1fr 1fr;gap:.1rem .8rem}
     .resumo{grid-template-columns:1fr}
   }
