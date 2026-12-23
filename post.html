@@ -273,14 +273,19 @@ img,svg{display:block;max-width:100%}
 .share-icons{display:flex;align-items:center;gap:.35rem}
 .post-tools__share .k{font-size:.55rem;margin:0 .3rem 0 0}
 
-.cta-card--foto{display:grid;place-items:center;min-height:clamp(280px,40vw,380px);padding:clamp(1rem,4vw,2.4rem);background:var(--band)}
-.cta-card__bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%}
-.cta-card__veil{position:absolute;inset:0;background:rgba(18,17,16,.42)}
-.cta-card__glass{position:relative;z-index:1;width:min(560px,100%);padding:clamp(1.2rem,3vw,1.8rem);border-radius:18px;border:1px solid rgba(255,255,255,.35);background:linear-gradient(140deg,rgba(255,255,255,.22),rgba(255,255,255,.08));backdrop-filter:blur(20px) saturate(1.2);-webkit-backdrop-filter:blur(20px) saturate(1.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 30px 60px -40px rgba(0,0,0,.6)}
-.cta-card__glass .k{color:rgba(245,241,231,.7)}
-.cta-card__glass h2{margin-top:.5rem;font-family:var(--display);font-size:clamp(1.5rem,3vw,2rem);font-weight:500;letter-spacing:-.03em;line-height:1.05;color:var(--cream)}
-.cta-card__glass p{margin-top:.5rem;font-size:.8rem;color:rgba(245,241,231,.78)}
-.cta-card__glass .cta-card__actions{margin-top:1rem}
+.cta-card--split{display:grid;grid-template-columns:minmax(0,1fr) 30%;min-height:0;padding:0;overflow:hidden;border-radius:calc(var(--radius) + 8px);background:#FFFDF8;border:1px solid var(--line);color:var(--ink)}
+.cta-card--split .cta-card__txt{display:grid;gap:.4rem;align-content:center;padding:1rem 1.15rem}
+.cta-card--split .k{margin:0;color:var(--ink-soft)}
+.cta-card--split .pill{padding:.7rem 1rem;font-size:.72rem}
+.cta-card--split h2{margin:0;font-family:var(--display);font-size:clamp(1.25rem,2.6vw,1.75rem);font-weight:500;letter-spacing:-.03em;line-height:1.05;color:var(--ink)}
+.cta-card--split p:not(.k){margin:0;font-size:.8rem;color:var(--ink-soft)}
+.cta-card--split .cta-card__actions{margin-top:.5rem}
+.cta-card--split .pill--solid{background:var(--ink);color:var(--paper)}
+.cta-card--split .pill--solid:hover{background:var(--accent);color:var(--cream)}
+.cta-card--split .pill--outline{border-color:var(--line-strong);color:var(--ink)}
+.cta-card--split .pill--outline:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.cta-card__img{width:100%;height:100%;min-height:140px;max-height:170px;object-fit:cover;object-position:center 38%}
+@media(max-width:640px){.cta-card--split{grid-template-columns:1fr}.cta-card--split .cta-card__img{order:-1;height:110px;max-height:110px;min-height:0}}
 
 @media(max-width:1200px){.share-rail{display:none}}
 @media(max-width:640px){
@@ -517,10 +522,8 @@ img,svg{display:block;max-width:100%}
       <div class="relacionados__grid" id="relacionados-grid"></div>
     </div>
 
-    <div class="cta-card cta-card--foto">
-      <img class="cta-card__bg" src="img/espaco-luz.jpg" alt="" width="2000" height="1333" loading="lazy">
-      <div class="cta-card__veil"></div>
-      <div class="cta-card__glass">
+    <div class="cta-card cta-card--split">
+      <div class="cta-card__txt">
         <p class="k">Vamos começar?</p>
         <h2>Agende seu atendimento.</h2>
         <p>Presencial em Belo Horizonte ou on-line em todo o Brasil.</p>
@@ -529,6 +532,7 @@ img,svg{display:block;max-width:100%}
           <a class="pill pill--outline" href="https://wa.me/5531988374248" target="_blank" rel="noopener">WhatsApp <span aria-hidden="true">↗</span></a>
         </div>
       </div>
+      <img class="cta-card__img" src="img/cadeira-detalhe.jpg" alt="" width="900" height="1125" loading="lazy">
     </div>
 
     <a class="tlink back-link" href="blog.html">← Voltar para o blog</a>
