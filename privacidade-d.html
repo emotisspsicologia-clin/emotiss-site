@@ -46,22 +46,22 @@
   .chip a{text-decoration:none}
   .chip a:hover{color:var(--ink)}
 
-  /* sumário em liquid glass */
-  .index{position:relative;margin-top:clamp(2.2rem,5vw,3.6rem);border:1px solid rgba(255,255,255,.85);border-radius:24px;padding:clamp(1.1rem,3vw,1.7rem) clamp(1.1rem,3.5vw,2rem) clamp(1.2rem,3vw,1.8rem);background:linear-gradient(150deg,rgba(255,255,255,.62),rgba(255,255,255,.3));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 30px 60px -48px rgba(18,17,16,.6),inset 0 1px 0 rgba(255,255,255,.95);overflow:hidden}
+  /* sumário em liquid glass, flutuando à esquerda */
+  .docs{display:grid;grid-template-columns:236px minmax(0,1fr);gap:clamp(1.3rem,3.5vw,3rem);align-items:start;margin-top:clamp(2.4rem,5vw,3.8rem)}
+  .index{position:sticky;top:24px;min-width:0;border:1px solid rgba(255,255,255,.85);border-radius:22px;padding:1.2rem 1.05rem 1.3rem;background:linear-gradient(150deg,rgba(255,255,255,.64),rgba(255,255,255,.32));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 30px 60px -48px rgba(18,17,16,.6),inset 0 1px 0 rgba(255,255,255,.95);overflow:hidden}
   .index::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.5),transparent 45%);pointer-events:none}
   .index>*{position:relative}
-  .index .cap{display:flex;align-items:center;gap:.6rem;font-size:.56rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.4rem}
-  .index .cap::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
-  .index ol{list-style:none;margin:.4rem 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(1.5rem,4vw,3rem)}
+  .index .cap{display:flex;align-items:center;gap:.55rem;font-size:.54rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.15rem;padding-inline:.15rem}
+  .index ol{list-style:none;margin:.55rem 0 0;padding:0;display:grid;gap:.1rem}
   .index li{margin:0}
-  .index a{display:flex;gap:.85rem;align-items:baseline;padding:.62rem .2rem;border-bottom:1px solid var(--line);font-size:.9rem;text-decoration:none;color:#45403A;transition:color .2s,padding .2s,border-color .2s}
-  .index a span{font-family:var(--display);font-size:.6rem;font-weight:600;letter-spacing:.1em;color:var(--accent);flex:none;width:20px;opacity:.75;transition:opacity .2s}
-  .index a:hover{color:var(--ink);padding-left:.5rem;border-color:rgba(199,96,58,.4)}
+  .index a{display:flex;gap:.7rem;align-items:baseline;padding:.46rem .35rem .46rem .7rem;border-left:1px solid rgba(18,17,16,.14);font-size:.79rem;line-height:1.4;text-decoration:none;color:var(--ink-soft);border-radius:0 8px 8px 0;transition:color .2s,border-color .2s,padding .2s,background .2s}
+  .index a span{font-family:var(--display);font-size:.58rem;font-weight:600;letter-spacing:.08em;color:var(--accent);flex:none;width:18px;opacity:.7;transition:opacity .2s}
+  .index a:hover{color:var(--ink);border-color:rgba(199,96,58,.55);padding-left:.9rem;background:rgba(255,255,255,.45)}
   .index a:hover span,.index a.is-on span{opacity:1}
-  .index a.is-on{color:var(--ink);font-weight:600;border-color:var(--accent)}
+  .index a.is-on{color:var(--ink);font-weight:600;border-color:var(--accent);background:rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
 
-  .doc{margin-top:clamp(2.2rem,5vw,3.5rem);background:#fff;border-radius:8px;padding:clamp(1.8rem,6vw,4.5rem) clamp(1.4rem,7vw,5.5rem);box-shadow:0 70px 110px -90px rgba(18,17,16,.7)}
-  .doc section{display:grid;gap:.75rem;padding-top:2.2rem;max-width:64ch;scroll-margin-top:2rem}
+  .doc{background:#fff;border-radius:8px;padding:clamp(1.9rem,6vw,4.5rem) clamp(1.5rem,7vw,5.5rem);box-shadow:0 70px 110px -90px rgba(18,17,16,.7)}
+  .doc section{display:grid;gap:.8rem;padding-top:2.6rem;max-width:64ch;scroll-margin-top:2rem}
   .doc section:first-child{padding-top:0}
   .doc h2{font-size:clamp(1.35rem,2.6vw,1.8rem);letter-spacing:-.03em}
   .doc h2 .n{display:block;font-size:.58rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:.5rem;font-family:var(--sans)}
@@ -82,19 +82,27 @@
   .foot a{text-decoration:none}
   .foot a:hover{color:var(--ink)}
 
+  @media(max-width:900px){
+    .docs{grid-template-columns:1fr;gap:1.4rem}
+    .index{position:static;padding:1rem 1.05rem 1.1rem}
+    .index ol{grid-template-columns:1fr 1fr;gap:.05rem 1.2rem}
+  }
   @media(max-width:760px){
-    .index ol{grid-template-columns:1fr}
     .top nav{display:none}
     .top{padding:.9rem 0}
     .logo{height:30px}
     .hero h1{font-size:clamp(2.5rem,12vw,3.6rem)}
     .doc{border-radius:6px;padding:1.6rem 1.2rem}
-    .doc section{padding-top:1.7rem}
+    .doc section{padding-top:2rem}
+  }
+  @media(max-width:560px){
+    .index ol{grid-template-columns:1fr}
   }
   @media print{
     .top,.index,.hero__meta,.foot{display:none !important}
     body{background:#fff}
     .hero{padding:0}
+    .docs{display:block;margin-top:0}
     .doc{border:0;box-shadow:none;padding:0;margin-top:0}
     .doc section{max-width:none}
   }
@@ -125,6 +133,7 @@
     </div>
   </header>
 
+  <div class="docs">
   <nav class="index" aria-label="Neste documento">
     <p class="cap">Neste documento</p>
     <ol>
@@ -224,6 +233,7 @@
       <a href="#topo">Voltar ao topo ↑</a>
     </div>
   </article>
+  </div>
 </main>
 
 <footer>
