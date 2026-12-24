@@ -5,8 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-<title>Boas vindas à Emotiss. · Blog Emotiss</title>
+<title>Boas-vindas à Emotiss. · Blog Emotiss</title>
 <meta name="description" content="Uma história que começou com o propósito de reunir ciência e acolhimento. Conheça o blog da Emotiss.">
+<link rel="canonical" href="https://emotiss.com.br/blog/boas-vindas.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Emotiss">
+<meta property="og:title" content="Boas-vindas à Emotiss.">
+<meta property="og:description" content="Uma história que começou com o propósito de reunir ciência e acolhimento. Conheça o blog da Emotiss.">
+<meta property="og:url" content="https://emotiss.com.br/blog/boas-vindas.html">
+<meta property="og:image" content="https://emotiss.com.br/img/blog-boas-vindas.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Boas-vindas à Emotiss.">
+<meta name="twitter:description" content="Uma história que começou com o propósito de reunir ciência e acolhimento. Conheça o blog da Emotiss.">
+<meta name="twitter:image" content="https://emotiss.com.br/img/blog-boas-vindas.webp">
 <meta name="theme-color" content="#F4EFE5">
 <link rel="stylesheet" href="fonts.css">
 <link rel="icon" href="favicon.ico?v=6" sizes="any">
@@ -485,7 +496,7 @@ img,svg{display:block;max-width:100%}
           <nav class="toc__nav" id="toc-nav"></nav>
         </details>
       </aside>
-      <div class="prose">
+      <!--POST_PROSE_START--><div class="prose">
       <p class="lead reveal">Este é o primeiro de muitos textos: um espaço para pensar a saúde mental com cuidado, ciência e sem pressa.</p>
 
       <p class="reveal">A Emotiss nasceu do encontro de dois psicólogos clínicos, Gabriel Oliveira e Luana Amorim, que decidiram unir trajetórias para oferecer serviços psicológicos em Belo Horizonte e, também, on-line para todo o Brasil.</p>
@@ -516,7 +527,7 @@ img,svg{display:block;max-width:100%}
       <p class="reveal">Se você sente que é hora de começar, o agendamento é simples: fale com a gente pelo <a href="https://wa.me/5531988374248" target="_blank" rel="noopener">WhatsApp</a> ou acesse o <a href="https://siage.emotiss.com.br/" target="_blank" rel="noopener">SiAGE</a>, nosso sistema de agendamentos. O atendimento é presencial em Belo Horizonte e on-line em todo o Brasil.</p>
 
       <p class="reveal">E se este texto chegou até você em um momento de dúvida, fica o convite: ler com calma, se reconhecer no que fizer sentido e buscar ajuda quando ela for necessária.</p>
-    </div>
+    </div><!--POST_PROSE_END-->
 
     <div class="article__assinatura">
       <div class="author-card">
@@ -692,6 +703,10 @@ img,svg{display:block;max-width:100%}
 (function () {
   if (!window.EmotissContent) return;
   var id = new URLSearchParams(location.search).get('post');
+  if (!id) {
+    var m = (location.pathname || '').match(/\/blog\/([^\/?#]+)\.html$/i);
+    if (m) id = decodeURIComponent(m[1]);
+  }
   if (!id) return;
 
   /* ---------- referências (proposta D): seção vira lista recolhida + balões ---------- */
@@ -919,7 +934,7 @@ img,svg{display:block;max-width:100%}
       if (outros.length) {
         var escr = EmotissContent.esc;
         relGrid.innerHTML = outros.map(function (p) {
-          return '<a class="rel-card" href="post.html?post=' + encodeURIComponent(p.id) + '">' +
+          return '<a class="rel-card" href="blog/' + encodeURIComponent(p.id) + '.html">' +
             '<span class="rel-card__cover">' + (p.cover ? '<img src="' + escr(p.cover) + '" alt="" loading="lazy">' : '') + '</span>' +
             '<span class="rel-card__body"><span class="rel-card__meta">' + escr(p.category || 'Blog Emotiss') + '</span><span class="rel-card__title">' + escr(p.title) + '</span></span>' +
           '</a>';

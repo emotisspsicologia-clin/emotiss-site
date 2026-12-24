@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -332,7 +332,7 @@ img,svg{display:block;max-width:100%}
       <span class="blog-index-count">1 texto</span>
     </div>
     <div class="blog-index">
-      <a class="blog-card blog-card--destaque reveal" href="post.html">
+      <a class="blog-card blog-card--destaque reveal" href="blog/boas-vindas.html">
         <span class="blog-card__cover">
           <img src="img/espaco-luz.jpg" alt="" width="2000" height="1333" loading="lazy">
           <span class="blog-card__tag">Destaque</span>
@@ -457,7 +457,7 @@ img,svg{display:block;max-width:100%}
     var esc = EmotissContent.esc;
     var autores = data.authors || (data.author ? [data.author] : []);
     wrap.innerHTML = posts.length ? posts.map(function (p, i) {
-      var link = 'post.html?post=' + encodeURIComponent(p.id);
+      var link = 'blog/' + encodeURIComponent(p.id) + '.html';
       var capa = p.cover ? '<img src="' + esc(p.cover) + '" alt="" loading="lazy">' : '';
       var meta = esc(p.category || 'Blog Emotiss') + (p.updatedAt ? ' · ' + EmotissContent.formatDate(p.updatedAt) : '');
       if (i === 0) {
