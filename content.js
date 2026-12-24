@@ -25,19 +25,23 @@
   }
 
   var ALLOWED = {
-    P: ['align'], BR: [], STRONG: [], B: [], EM: [], I: [], U: [], S: [], STRIKE: [],
+    P: ['align', 'class'], BR: [], STRONG: [], B: [], EM: [], I: [], U: [], S: [], STRIKE: [],
     H2: ['align'], H3: ['align'], H4: ['align'], UL: [], OL: [], LI: [],
-    BLOCKQUOTE: ['align'], FIGURE: [], FIGCAPTION: [], SPAN: [], DIV: ['align'],
+    BLOCKQUOTE: ['align'], FIGURE: [], FIGCAPTION: [], SPAN: [], DIV: ['align', 'class'], MARK: [],
     IMG: ['src', 'alt', 'title', 'width', 'height'],
     A: ['href', 'title'], HR: [], CODE: [], PRE: []
   };
   var PERIGOSOS = { SCRIPT: 1, STYLE: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, FORM: 1, INPUT: 1, BUTTON: 1, SELECT: 1, TEXTAREA: 1, META: 1, LINK: 1, BASE: 1, SVG: 1, MATH: 1 };
+  var COR_OK = /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s/%-]+\)|[a-z]{3,20})$/i;
   var STYLE_OK = {
     'text-align': /^(left|center|right|justify)$/,
     'font-size': /^(xx-small|x-small|small|medium|large|x-large|xx-large|xxx-large|0\.92rem)$/,
     'font-weight': /^(normal|bold|[1-9]00)$/,
-    'font-style': /^(normal|italic)$/
+    'font-style': /^(normal|italic)$/,
+    'color': COR_OK,
+    'background-color': COR_OK
   };
+  var CLASSES_OK = { lead: 1, 'duas-colunas': 1, 'tres-colunas': 1, destaque: 1, chapeu: 1, nota: 1 };
 
   function sanitize(html) {
     if (typeof DOMParser !== 'function') return '';
@@ -70,6 +74,11 @@
         }
         if (allowedAttrs.indexOf(attr.name) === -1) { el.removeAttribute(attr.name); return; }
         if (attr.name === 'align' && !/^(left|center|right|justify)$/i.test(attr.value)) el.removeAttribute('align');
+        if (attr.name === 'class') {
+          var cls = attr.value.split(/\s+/).filter(function (c) { return CLASSES_OK[c]; });
+          if (cls.length) el.setAttribute('class', cls.join(' '));
+          else el.removeAttribute('class');
+        }
       });
       if (el.tagName === 'A') {
         var href = (el.getAttribute('href') || '').trim();

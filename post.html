@@ -107,8 +107,10 @@ img,svg{display:block;max-width:100%}
 .cover__bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%}
 .cover__veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,17,16,.42),rgba(18,17,16,.18) 38%,rgba(18,17,16,.66) 100%)}
 .cover__top{position:absolute;top:clamp(12px,2.5vw,22px);left:clamp(12px,2.5vw,22px);right:clamp(12px,2.5vw,22px);z-index:2;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;padding:.5rem .55rem .5rem 1.1rem;border-radius:999px}
-.cover__brand{font-family:var(--display);font-size:1.1rem;font-weight:500;letter-spacing:-.03em;color:var(--cream)}
-.cover__brand span{color:var(--cream)}
+.cover__brand{display:inline-flex;align-items:center;gap:.55rem;font-family:var(--display);font-size:1.1rem;font-weight:500;letter-spacing:-.03em;color:var(--cream)}
+.cover__brand .cover__mark{position:relative;display:block;width:26px;height:26px;overflow:hidden;border-radius:7px;flex:none}
+.cover__brand .cover__mark img{position:absolute;top:0;left:0;height:26px;width:auto;max-width:none;filter:invert(1)}
+.cover__brand .dot{font-style:normal;color:var(--cream)}
 .cover__nav{display:flex;align-items:center;gap:.3rem;font-size:.66rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
 .cover__nav a{padding:.5rem .8rem;border-radius:999px;transition:background-color .25s,color .25s}
 .cover__nav a:hover{background:rgba(255,255,255,.14)}
@@ -127,7 +129,7 @@ img,svg{display:block;max-width:100%}
 }
 
 /* ---------- article ---------- */
-.article{padding-block:clamp(4rem,8vw,7rem)}
+.article{padding-top:clamp(2.75rem,5.5vw,4.5rem);padding-bottom:clamp(4rem,8vw,7rem)}
 .article__head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;max-width:956px;margin-inline:auto;border-top:1px solid var(--line-strong);padding-top:.8rem;font-size:.64rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
 @media(max-width:1100px){.article__head{max-width:none}}
 .article__head .n{color:var(--accent)}
@@ -144,18 +146,16 @@ img,svg{display:block;max-width:100%}
 .prose ul{margin:0 0 1.5em;padding:0;list-style:none;display:grid;gap:.6rem}
 .prose li{position:relative;padding-left:1.5rem}
 .prose li::before{content:"";position:absolute;left:0;top:.75em;width:.55rem;height:1px;background:var(--accent)}
+.prose mark{background:#FFE9A8;color:inherit;border-radius:4px;padding:.05em .25em}
+.prose span[style*="background-color"]{border-radius:4px}
+.prose .duas-colunas{column-count:2;column-gap:1.8rem}
+.prose .tres-colunas{column-count:3;column-gap:1.5rem}
+.prose .duas-colunas>:last-child,.prose .tres-colunas>:last-child{margin-bottom:0}
+@media(max-width:760px){.prose .duas-colunas,.prose .tres-colunas{column-count:1}}
 
 .frame-figure{margin:2.2em 0;background:var(--paper-2);border:1px solid var(--line);border-radius:calc(var(--radius) + 6px);padding:clamp(.6rem,1.5vw,1rem)}
 .frame-figure img{width:100%;height:auto;border-radius:12px;aspect-ratio:3/2;object-fit:cover}
 .frame-figure figcaption{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:.8rem;padding-inline:.2rem;font-size:.6rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-soft)}
-
-/* ---------- quote band ---------- */
-.quote-band{position:relative;overflow:hidden;display:grid;place-items:center;min-height:clamp(420px,58vw,620px);margin-inline:var(--frame);border-radius:clamp(18px,2.2vw,30px);padding:clamp(1.5rem,5vw,4rem);color:var(--cream);background:var(--band)}
-.quote-band__bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 45%}
-.quote-band__veil{position:absolute;inset:0;background:rgba(18,17,16,.5)}
-.quote-card{position:relative;z-index:1;width:100%;max-width:720px;border-radius:clamp(18px,2.5vw,28px);padding:clamp(1.5rem,5vw,3.5rem)}
-.quote-card blockquote{margin:0;font-family:var(--display);font-size:clamp(1.3rem,3vw,2.2rem);line-height:1.3;letter-spacing:-.025em;font-weight:500}
-.quote-card figcaption{margin-top:1.4rem;font-size:.62rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,241,231,.72)}
 
 /* ---------- post end ---------- */
 .post-end{display:grid;gap:clamp(1.5rem,3vw,2.5rem);padding-block:clamp(3.5rem,7vw,6rem)}
@@ -191,32 +191,30 @@ img,svg{display:block;max-width:100%}
 @media print{
   @page{size:A4;margin:26mm 18mm 24mm}
   html,body{background:#fff !important;color:#000 !important}
-  body{font-size:11pt}
-  .skip,.cover,.post-tools,.cta-card,.back-link,.footer,.author-card__crp,.article__head{display:none !important}
-  .article{padding:0 !important;width:auto;max-width:none;margin:0}
-  .print-title{display:block;margin-bottom:8mm}
+  body{font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .skip,.cover,.post-tools,.cta-card,.back-link,.footer,.author-card__crp,.article__head,.post-end,.toc,.share-rail,.cover__progress{display:none !important}
+  .js .reveal,.reveal{opacity:1 !important;transform:none !important;transition:none !important}
+  .article{padding:0 !important;width:auto;max-width:none;margin:0;border-top:0}
+  .print-title{display:block;margin-bottom:6mm}
+  .print-cover{display:block;margin:0 0 6mm;page-break-inside:avoid}
+  .print-cover img{display:block;width:100%;max-height:75mm;object-fit:cover;border-radius:3mm}
   .print-title__kicker{font-size:8pt;letter-spacing:.14em;text-transform:uppercase;color:#666;margin-bottom:3mm}
   .print-title h1{font-family:var(--display);font-size:24pt;line-height:1.1;letter-spacing:-.02em;margin:0 0 3mm}
   .print-title__meta{font-size:9pt;color:#555}
-  .print-head{display:flex;position:fixed;top:-18mm;left:0;right:0;align-items:center;justify-content:space-between;border-bottom:.5pt solid #999;padding-bottom:3mm}
+  .print-head{display:flex;position:static;align-items:center;justify-content:space-between;border-bottom:.5pt solid #999;padding-bottom:3mm;margin-bottom:6mm}
   .print-head img{height:7mm;width:auto}
   .print-head span{font-size:8pt;letter-spacing:.12em;text-transform:uppercase;color:#555}
-  .print-foot{display:flex;position:fixed;bottom:-16mm;left:0;right:0;justify-content:space-between;gap:4mm;border-top:.5pt solid #999;padding-top:3mm;font-size:7.5pt;color:#555}
+  .print-foot{display:flex;position:static;justify-content:space-between;gap:4mm;border-top:.5pt solid #999;padding-top:3mm;margin-top:10mm;font-size:7.5pt;color:#555;page-break-inside:avoid}
   .prose{max-width:none;margin-top:0;font-size:11pt;line-height:1.6}
   .prose .lead{font-size:13pt}
-  .prose h2{font-size:15pt;page-break-after:avoid}
+  .prose h2,.prose h3{font-size:15pt;page-break-after:avoid}
   .prose p{orphans:3;widows:3}
+  .prose img{page-break-inside:avoid;max-width:100%}
+  .prose a{color:#000;text-decoration:none}
   .frame-figure{page-break-inside:avoid;background:none;border:0;padding:0}
   .frame-figure img{border-radius:0;max-height:90mm;object-fit:cover}
   .frame-figure figcaption{font-size:8pt}
-  .quote-band{min-height:0;padding:0;margin:10mm 0;background:none;display:block;overflow:visible}
-  .quote-band__bg,.quote-band__veil{display:none}
-  .quote-card{max-width:none;padding:0 0 0 6mm;border-left:2pt solid #C7603A;background:none;border-radius:0;box-shadow:none;backdrop-filter:none}
-  .quote-card::before{display:none}
-  .quote-card blockquote{font-size:14pt;color:#000}
-  .quote-card figcaption{color:#555}
-  .post-end{padding:0;display:block}
-  .author-card{page-break-inside:avoid;margin-top:8mm}
+  .author-card{page-break-inside:avoid;margin-top:8mm;border-top:.5pt solid #999}
   .author-card__mark{width:10mm;height:10mm}
   .author-card__mark img{height:10mm}
   a{text-decoration:none;color:#000}
@@ -240,8 +238,6 @@ img,svg{display:block;max-width:100%}
   .cover__title{font-size:clamp(2rem,10vw,2.6rem)}
   .cover__actions .pill{flex:1 1 auto;justify-content:center}
   .article{padding-block:3rem}
-  .quote-band{padding:1rem}
-  .quote-card{padding:1.3rem}
   .post-end{padding-block:3rem}
   .cta-card{padding:1.3rem}
   .cta-card__actions .pill{flex:1 1 auto;justify-content:center}
@@ -302,12 +298,13 @@ img,svg{display:block;max-width:100%}
 .cover--revista .cover__top{position:static;padding:1rem 0;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .cover--revista .cover__top.glass::before{display:none}
 .cover--revista .cover__brand{color:var(--ink)}
-.cover--revista .cover__brand span{color:var(--accent)}
+.cover--revista .cover__mark img{filter:none}
+.cover--revista .dot{color:var(--accent)}
 .cover--revista .cover__nav a{color:var(--ink)}
 .cover--revista .cover__nav a:hover{background:var(--paper-2)}
 .cover--revista .cover__nav a.is-cta{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .cover--revista .cover__nav a.is-cta:hover{background:var(--accent);border-color:var(--accent);color:var(--cream)}
-.revista{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(1.5rem,4vw,4rem);align-items:center;padding-block:clamp(2.5rem,6vw,5rem)}
+.revista{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(1.5rem,4vw,4rem);align-items:center;padding-top:clamp(2.5rem,6vw,5rem);padding-bottom:clamp(1.25rem,3vw,2.5rem)}
 .revista__text{display:flex;flex-direction:column;align-items:flex-start;gap:1rem;min-width:0}
 .revista .cover__title{margin:0;font-size:clamp(2.4rem,5.4vw,4.8rem);line-height:.95;letter-spacing:-.045em;color:var(--ink)}
 .revista .cover__kicker{color:var(--ink-soft)}
@@ -339,19 +336,19 @@ img,svg{display:block;max-width:100%}
   .article__head,.share-rail,.cover__progress,.social{display:none !important}
   .prose{background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important}
   .article__assinatura{max-width:none;margin-top:8mm}
-  .print-head{top:-24mm}
-  .print-foot{bottom:-20mm}
 }
-.leitura{display:grid;grid-template-columns:170px minmax(0,760px);gap:1.6rem;justify-content:center;align-items:start;margin-top:clamp(2rem,4vw,3rem)}
+.leitura{display:grid;grid-template-columns:170px minmax(0,760px);gap:1.6rem;justify-content:center;align-items:start;margin-top:clamp(1.5rem,3vw,2.25rem)}
+.leitura.leitura--sem-toc{grid-template-columns:minmax(0,760px)}
+.leitura.leitura--sem-toc .article__assinatura{grid-column:1}
 .leitura .prose{margin:0}
 .leitura .article__assinatura{grid-column:2;max-width:none;margin-top:clamp(2rem,4vw,3rem)}
-.toc{position:sticky;top:100px;font-size:.64rem;min-width:0}
-.toc__details summary{list-style:none;cursor:pointer;font-size:.52rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.6rem}
+.toc{position:sticky;top:100px;font-size:.74rem;min-width:0}
+.toc__details summary{list-style:none;cursor:pointer;font-size:.58rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.6rem}
 .toc__details summary::-webkit-details-marker{display:none}
 .toc__nav{display:grid;gap:.4rem}
 .toc__nav a{display:flex;gap:.45rem;color:var(--ink-soft);line-height:1.35;text-decoration:none;border-left:1px solid var(--line);padding-left:.55rem;transition:color .2s,border-color .2s}
 .toc__nav a:hover,.toc__nav a.is-on{color:var(--ink);border-color:var(--accent)}
-.toc__nav a span{font-size:.48rem;color:var(--accent);flex:none;padding-top:.12em}
+.toc__nav a span{font-size:.54rem;color:var(--accent);flex:none;padding-top:.12em}
 .relacionados{display:grid;gap:.7rem;padding-top:1.4rem;border-top:1px solid var(--line-strong)}
 .relacionados__grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
 .rel-card{display:grid;gap:.5rem;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#FFFDF8;transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
@@ -369,14 +366,6 @@ img,svg{display:block;max-width:100%}
 }
 @media(max-width:640px){.toc__nav{grid-template-columns:1fr}.relacionados__grid{grid-template-columns:1fr}}
 @media print{.leitura{display:block}.toc,.relacionados{display:none !important}}
-.quote-band--glass{min-height:0;margin-inline:var(--frame);padding:clamp(1.5rem,4vw,3.5rem) clamp(1rem,4vw,2rem);background:radial-gradient(90% 120% at 85% 0%,rgba(199,96,58,.16),transparent 60%),var(--paper);border-radius:clamp(18px,2.2vw,30px);color:var(--ink)}
-.quote-card--glass{position:relative;width:min(880px,100%);max-width:none;padding:clamp(1.4rem,4vw,2.8rem);border-radius:clamp(16px,2.5vw,24px);border:1px solid rgba(255,255,255,.65);background:linear-gradient(140deg,rgba(199,96,58,.22),rgba(255,255,255,.45) 55%,rgba(199,96,58,.12));backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);box-shadow:0 30px 60px -45px rgba(18,17,16,.5),inset 0 1px 0 rgba(255,255,255,.7);color:var(--ink);overflow:visible}
-.quote-card--glass::after{content:"";position:absolute;inset:-5px;border-radius:inherit;border:1px solid rgba(199,96,58,.45);animation:pulsoQuadro 3s var(--ease) infinite;pointer-events:none}
-@keyframes pulsoQuadro{0%{transform:scale(.995);opacity:.65}70%,100%{transform:scale(1.035);opacity:0}}
-.quote-card--glass blockquote{font-family:var(--display);font-size:clamp(1.2rem,2.6vw,1.9rem);line-height:1.3;letter-spacing:-.025em;font-weight:500}
-.quote-card--glass figcaption{margin-top:1.1rem;font-size:.58rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft)}
-@media (prefers-reduced-motion:reduce){.quote-card--glass::after{animation:none}}
-@media print{.quote-card--glass{background:none !important;border:0 !important;box-shadow:none !important;backdrop-filter:none !important;padding:0 !important}.quote-card--glass::after{display:none !important}}
 </style>
 </head>
 <body>
@@ -396,17 +385,13 @@ img,svg{display:block;max-width:100%}
   <img src="img/emotiss-logo.svg" alt="Emotiss">
   <span>Blog Emotiss</span>
 </div>
-<div class="print-foot" aria-hidden="true">
-  <span>Emotiss · Psicologia Clínica &amp; Neuropsicologia · Belo Horizonte, MG</span>
-  <span>20 dez 2026 · 10h30 · Equipe Emotiss</span>
-</div>
 
 <main>
 
   <!-- capa -->
   <header class="cover cover--revista" id="capa">
     <div class="cover__top glass">
-      <a class="cover__brand" href="index.html">Emotiss<span>.</span></a>
+      <a class="cover__brand" href="index.html" aria-label="Emotiss — início"><span class="cover__mark" aria-hidden="true"><img src="img/emotiss-logo.svg" alt=""></span><span class="cover__name">Emotiss<i class="dot">.</i></span></a>
       <nav class="cover__nav" aria-label="Blog">
         <a href="blog.html">Blog</a>
         <a class="is-cta" href="https://siage.emotiss.com.br/" target="_blank" rel="noopener">Agendar <span aria-hidden="true">↗</span></a>
@@ -421,7 +406,7 @@ img,svg{display:block;max-width:100%}
         <div class="cover__meta">
           <span class="cover__avatar" aria-hidden="true">E</span>
           <span class="cover__autor">Equipe Emotiss</span>
-          <span class="cover__data">22 dez 2026 · 10h30</span>
+          <span class="cover__data">22 dez 2026 · 10:30</span>
         </div>
         <div class="cover__actions">
           <a class="pill pill--ink" href="#artigo">Ler artigo <span aria-hidden="true">↓</span></a>
@@ -440,7 +425,8 @@ img,svg{display:block;max-width:100%}
     <div class="print-title">
       <p class="print-title__kicker">Blog Emotiss · Saúde &amp; Psicologia</p>
       <h1>Boas vindas à Emotiss.</h1>
-      <p class="print-title__meta">20 de dezembro de 2026 · 10h30 · por Equipe Emotiss</p>
+      <p class="print-title__meta">20 de dezembro de 2026 · 10:30 · por Equipe Emotiss</p>
+      <figure class="print-cover"><img src="img/espaco-luz.jpg" alt=""></figure>
     </div>
     <header class="article__head">
       <span><span class="n">01</span> · Blog Emotiss</span>
@@ -513,15 +499,12 @@ img,svg{display:block;max-width:100%}
       <span id="copy-status" class="sr-only" role="status" aria-live="polite"></span>
     </div>
     </div>
-  </article>
 
-  <!-- citação -->
-  <section class="quote-band quote-band--glass" aria-label="Citação">
-    <figure class="quote-card quote-card--glass">
-      <blockquote>“Esse é um espaço construído para ser seguro e direcionado a acolher as suas demandas com ética, cuidado e sensibilidade.”</blockquote>
-      <figcaption>Emotiss. Psicologia Clínica</figcaption>
-    </figure>
-  </section>
+    <div class="print-foot" aria-hidden="true">
+      <span>Emotiss · Psicologia Clínica &amp; Neuropsicologia · Belo Horizonte, MG</span>
+      <span class="print-foot__meta">22 dez 2026 · 10:30 · Equipe Emotiss</span>
+    </div>
+  </article>
 
   <!-- fim -->
   <section class="post-end shell">
@@ -628,7 +611,22 @@ img,svg{display:block;max-width:100%}
     });
   });
   var pdf = document.getElementById('export-pdf');
-  if (pdf) pdf.addEventListener('click', function () { window.print(); });
+  if (pdf) pdf.addEventListener('click', function () {
+    var imgs = Array.prototype.slice.call(document.images);
+    var pendentes = [];
+    imgs.forEach(function (im) {
+      if (im.loading === 'lazy') im.loading = 'eager';
+      if (!im.complete && im.decode) pendentes.push(im.decode().catch(function () {}));
+    });
+    var pronto = false;
+    function imprimir() { if (pronto) return; pronto = true; window.print(); }
+    if (pendentes.length) {
+      setTimeout(imprimir, 1500);
+      Promise.all(pendentes).then(imprimir);
+    } else {
+      imprimir();
+    }
+  });
 
   var barra = document.getElementById('progress-bar');
   var rail = document.getElementById('share-rail');
@@ -665,13 +663,24 @@ img,svg{display:block;max-width:100%}
     var autores = data.authors || (data.author ? [data.author] : []);
     var autor = autores.filter(function (a) { return a.id === post.authorId; })[0] || autores[0] || data.author || {};
     set('.print-title h1', post.title);
-    set('.print-title__meta', (EmotissContent.formatDate(post.updatedAt) || '') + ' · por ' + (autor.name || 'Equipe Emotiss'));
     var coverBg = document.querySelector('.cover__bg');
     if (coverBg && post.cover) coverBg.src = post.cover;
+    var mediaCapa = document.querySelector('.revista__media > img');
+    if (mediaCapa && post.cover) { mediaCapa.src = post.cover; mediaCapa.alt = post.title || ''; }
+    var printCover = document.querySelector('.print-cover img');
+    if (printCover) printCover.src = post.cover || 'img/espaco-luz.jpg';
     var headCat = document.querySelector('.article__head > span:last-child');
     if (headCat) headCat.textContent = post.category || 'Blog Emotiss';
     var prose = document.querySelector('.prose');
     if (prose && post.body) prose.innerHTML = EmotissContent.sanitize(post.body);
+    if (prose) {
+      prose.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+      var tempoEl = document.querySelector('.revista__tempo b');
+      if (tempoEl) {
+        var palavras = (prose.textContent || '').trim().split(/\s+/).filter(Boolean).length;
+        tempoEl.textContent = Math.max(1, Math.round(palavras / 200)) + ' min';
+      }
+    }
     var autorSpan = document.querySelector('.cover__autor');
     if (autorSpan) autorSpan.textContent = autor.name || 'Equipe Emotiss';
     var avatarSpan = document.querySelector('.cover__avatar');
@@ -688,9 +697,13 @@ img,svg{display:block;max-width:100%}
     }
     var carimbo = post.publishedAt || post.updatedAt;
     if (carimbo) {
+      var dataTxt = (EmotissContent.formatDate(carimbo) || '').replace(/^(\d{2}) de (\w+) de (\d{4})$/, '$1 $2 $3');
       var horaTxt = '';
-      try { horaTxt = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(carimbo)).replace(':', 'h'); } catch (e) {}
-      set('.cover__data', (EmotissContent.formatDate(carimbo) || '') + (horaTxt ? ' · ' + horaTxt : ''));
+      try { horaTxt = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(carimbo)); } catch (e) {}
+      var completo = dataTxt + (horaTxt ? ' · ' + horaTxt : '');
+      set('.cover__data', completo);
+      set('.print-title__meta', completo + ' · por ' + (autor.name || 'Equipe Emotiss'));
+      set('.print-foot__meta', completo + ' · ' + (autor.name || 'Equipe Emotiss'));
     }
     set('.author-card h2', autor.name || 'Equipe Emotiss');
     set('.author-card p', (autor.role || 'Psicologia clínica') + ' · Belo Horizonte, MG');
@@ -727,8 +740,14 @@ img,svg{display:block;max-width:100%}
     var caixa = document.getElementById('toc');
     if (!prose || !nav || !caixa) return;
     var hs = Array.prototype.slice.call(prose.querySelectorAll('h2'));
-    if (!hs.length) { caixa.hidden = true; return; }
+    var bloco = caixa.closest('.leitura');
+    if (!hs.length) {
+      caixa.hidden = true;
+      if (bloco) bloco.classList.add('leitura--sem-toc');
+      return;
+    }
     caixa.hidden = false;
+    if (bloco) bloco.classList.remove('leitura--sem-toc');
     nav.innerHTML = hs.map(function (h, i) {
       if (!h.id) h.id = 'sec-' + (i + 1);
       var num = h.querySelector('.n');
