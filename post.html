@@ -316,7 +316,8 @@ img,svg{display:block;max-width:100%}
 .revista .cover__meta span + span{padding-left:0;border-left:0}
 .cover__autor{font-size:.6rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
 .cover__data{font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
-.cover__avatar{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--cream);font-family:var(--display);font-size:.55rem;letter-spacing:0}
+.cover__avatar{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--cream);font-family:var(--display);font-size:.55rem;letter-spacing:0;overflow:hidden;flex:none}
+.cover__avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
 .revista .cover__actions{margin-top:.2rem;display:flex;gap:.5rem;flex-wrap:wrap}
 .revista .pill--outline{border-color:var(--line-strong);color:var(--ink)}
 .revista .pill--outline:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
@@ -649,7 +650,7 @@ img,svg{display:block;max-width:100%}
   if (!window.EmotissContent) return;
   var id = new URLSearchParams(location.search).get('post');
   if (!id) return;
-  EmotissContent.load().then(function (data) {
+  function render(data) {
     if (!data || !Array.isArray(data.posts)) return;
     var post = EmotissContent.published(data).filter(function (p) { return p.id === id; })[0];
     if (!post) return;
@@ -674,7 +675,17 @@ img,svg{display:block;max-width:100%}
     var autorSpan = document.querySelector('.cover__autor');
     if (autorSpan) autorSpan.textContent = autor.name || 'Equipe Emotiss';
     var avatarSpan = document.querySelector('.cover__avatar');
-    if (avatarSpan) avatarSpan.textContent = (autor.name || 'E').trim().charAt(0).toUpperCase();
+    if (avatarSpan) {
+      avatarSpan.textContent = '';
+      if (autor.photo) {
+        var avImg = document.createElement('img');
+        avImg.src = autor.photo;
+        avImg.alt = '';
+        avatarSpan.appendChild(avImg);
+      } else {
+        avatarSpan.textContent = (autor.name || 'E').trim().charAt(0).toUpperCase();
+      }
+    }
     var carimbo = post.publishedAt || post.updatedAt;
     if (carimbo) {
       var horaTxt = '';
@@ -684,10 +695,8 @@ img,svg{display:block;max-width:100%}
     set('.author-card h2', autor.name || 'Equipe Emotiss');
     set('.author-card p', (autor.role || 'Psicologia clínica') + ' · Belo Horizonte, MG');
     set('.author-card__crp', autor.crp || '');
-    if (autor.photo) {
-      var mark = document.querySelector('.author-card__mark img');
-      if (mark) mark.src = autor.photo;
-    }
+    var mark = document.querySelector('.author-card__mark img');
+    if (mark) mark.src = autor.photo || 'img/emotiss-logo.svg';
     var relBox = document.getElementById('relacionados');
     var relGrid = document.getElementById('relacionados-grid');
     if (relBox && relGrid) {
@@ -704,7 +713,9 @@ img,svg{display:block;max-width:100%}
       }
     }
     if (window.montarToc) window.montarToc();
-  });
+  }
+  EmotissContent.load().then(render);
+  EmotissContent.onChange(render);
 })();
 </script>
 
