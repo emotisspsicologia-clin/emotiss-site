@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -358,7 +358,8 @@ img,svg{display:block;max-width:100%}
 .cover__autor{font-size:.6rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
 .cover__data{font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
 .cover__avatar{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--cream);font-family:var(--display);font-size:.55rem;letter-spacing:0;overflow:hidden;flex:none}
-.cover__avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.cover__avatar:has(img){background:transparent}
+.cover__avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;filter:none}
 .revista .cover__actions{margin-top:.2rem;display:flex;gap:.5rem;flex-wrap:wrap}
 .revista .pill--outline{border-color:var(--line-strong);color:var(--ink)}
 .revista .pill--outline:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
@@ -895,13 +896,16 @@ img,svg{display:block;max-width:100%}
     }
     var carimbo = post.publishedAt || post.updatedAt;
     if (carimbo) {
-      var dataTxt = (EmotissContent.formatDate(carimbo) || '').replace(/^(\d{2}) de (\w+) de (\d{4})$/, '$1 $2 $3');
-      var horaTxt = '';
-      try { horaTxt = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(carimbo)); } catch (e) {}
-      var completo = dataTxt + (horaTxt ? ' · ' + horaTxt : '');
-      set('.cover__data', completo);
-      set('.print-title__meta', completo + ' · por ' + (autor.name || 'Equipe Emotiss'));
-      set('.print-foot__meta', completo + ' · ' + (autor.name || 'Equipe Emotiss'));
+      var fmt = EmotissContent.formatDateTime || EmotissContent.formatDate;
+      var completo = fmt(carimbo) || '';
+      var editTxt = '';
+      if (post.updatedAt && post.publishedAt && post.updatedAt > post.publishedAt) {
+        editTxt = fmt(post.updatedAt) || '';
+      }
+      var dataFinal = completo + (editTxt && editTxt !== completo ? ' · Atualizado ' + editTxt : '');
+      set('.cover__data', dataFinal);
+      set('.print-title__meta', dataFinal + ' · por ' + (autor.name || 'Equipe Emotiss'));
+      set('.print-foot__meta', dataFinal + ' · ' + (autor.name || 'Equipe Emotiss'));
     }
     set('.author-card h2', autor.name || 'Equipe Emotiss');
     set('.author-card p', (autor.role || 'Psicologia clínica') + ' · Belo Horizonte, MG');

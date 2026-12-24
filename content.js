@@ -18,6 +18,16 @@
     } catch (e) { return ''; }
   }
 
+  function formatDateTime(ts) {
+    if (!ts) return '';
+    try {
+      return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+        .format(new Date(ts))
+        .replace('.', '')
+        .replace(',', ' ·');
+    } catch (e) { return ''; }
+  }
+
   function published(data) {
     return (data && Array.isArray(data.posts) ? data.posts : [])
       .filter(function (p) { return p.status !== 'draft'; })
@@ -136,5 +146,5 @@
     });
   }
 
-  global.EmotissContent = { load: load, esc: esc, formatDate: formatDate, published: published, sanitize: sanitize, onChange: onChange };
+  global.EmotissContent = { load: load, esc: esc, formatDate: formatDate, formatDateTime: formatDateTime, published: published, sanitize: sanitize, onChange: onChange };
 })(window);
