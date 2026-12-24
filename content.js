@@ -27,7 +27,7 @@
   var ALLOWED = {
     P: ['align', 'class'], BR: [], STRONG: [], B: [], EM: [], I: [], U: [], S: [], STRIKE: [],
     H2: ['align'], H3: ['align'], H4: ['align'], UL: [], OL: [], LI: [],
-    BLOCKQUOTE: ['align'], FIGURE: [], FIGCAPTION: [], SPAN: [], DIV: ['align', 'class'], MARK: [],
+    BLOCKQUOTE: ['align'], FIGURE: [], FIGCAPTION: [], SPAN: [], DIV: ['align', 'class'], MARK: [], SUP: [],
     IMG: ['src', 'alt', 'title', 'width', 'height'],
     A: ['href', 'title'], HR: [], CODE: [], PRE: []
   };
