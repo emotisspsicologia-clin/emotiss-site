@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -621,17 +621,7 @@ img,svg{display:block;max-width:100%}
 
   <!-- hero -->
   <section class="hero grain" id="topo" aria-label="Destaques da Emotiss">
-    <div class="hero__slides">
-      <img class="hero__bg is-active" src="img/hero/01-corredor-arcos.jpg" alt="" width="736" height="1106">
-      <img class="hero__bg" src="img/hero/02-corredor-janela.jpg" alt="" width="736" height="1106" loading="lazy">
-      <img class="hero__bg" src="img/hero/03-janela-azul.jpg" alt="" width="736" height="1104" loading="lazy">
-      <img class="hero__bg" src="img/hero/04-janela-cortina.jpg" alt="" width="736" height="1307" loading="lazy">
-      <img class="hero__bg" src="img/hero/05-passaro-nicho.jpg" alt="" width="736" height="1104" loading="lazy">
-      <img class="hero__bg" src="img/hero/06-lago-banco.jpg" alt="" width="1200" height="2597" loading="lazy">
-      <img class="hero__bg" src="img/hero/07-poltrona-colina.jpg" alt="" width="1200" height="2400" loading="lazy">
-      <img class="hero__bg" src="img/hero/08-poltrona-mesa.jpg" alt="" width="1000" height="1500" loading="lazy">
-      <img class="hero__bg" src="img/hero/09-portal-verde.jpg" alt="" width="1200" height="1200" loading="lazy">
-    </div>
+    <div class="hero__slides"></div>
     <div class="hero__inner">
       <div class="hero__head">
         <h1 class="hero__title"><span data-text="heroTitle">Boas vindas</span><br><strong data-text="heroHighlight">à Emotiss.</strong></h1>
@@ -642,17 +632,7 @@ img,svg{display:block;max-width:100%}
         <a class="pill pill--ghost" href="#sobre">Conhecer a Emotiss</a>
       </div>
     </div>
-    <div class="hero__stories" role="group" aria-label="Imagens do carrossel">
-      <button class="hero__story is-active" type="button" data-hero-go="0" aria-label="Ir para a imagem 1"><span></span></button>
-      <button class="hero__story" type="button" data-hero-go="1" aria-label="Ir para a imagem 2"><span></span></button>
-      <button class="hero__story" type="button" data-hero-go="2" aria-label="Ir para a imagem 3"><span></span></button>
-      <button class="hero__story" type="button" data-hero-go="3" aria-label="Ir para a imagem 4"><span></span></button>
-      <button class="hero__story" type="button" data-hero-go="4" aria-label="Ir para a imagem 5"><span></span></button>
-      <button class="hero__story" type="button" data-hero-go="5" aria-label="Ir para a imagem 6"><span></span></button>
-      <button class="hero__story" type="button" data-hero-go="6" aria-label="Ir para a imagem 7"><span></span></button>
-      <button class="hero__story" type="button" data-hero-go="7" aria-label="Ir para a imagem 8"><span></span></button>
-      <button class="hero__story" type="button" data-hero-go="8" aria-label="Ir para a imagem 9"><span></span></button>
-    </div>
+    <div class="hero__stories" role="group" aria-label="Imagens do carrossel"></div>
   </section>
 
   <!-- sobre -->
@@ -1666,10 +1646,18 @@ img,svg{display:block;max-width:100%}
   }
 
   function hydrateHero(items) {
-    if (!Array.isArray(items) || !items.length) return;
+    if (!Array.isArray(items)) return;
     var slides = document.querySelector('.hero__slides');
     var stories = document.querySelector('.hero__stories');
     if (!slides || !stories) return;
+    if (!items.length) {
+      slides.innerHTML = '';
+      stories.innerHTML = '';
+      stories.style.display = 'none';
+      initHero();
+      return;
+    }
+    stories.style.display = '';
     slides.innerHTML = items.map(function (item, i) {
       var fx = Number(item.focusX); if (!isFinite(fx)) fx = 50;
       var fy = Number(item.focusY); if (!isFinite(fy)) fy = 50;
