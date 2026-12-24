@@ -53,6 +53,15 @@
       var allowedAttrs = ALLOWED[el.tagName];
       if (!allowedAttrs) {
         if (PERIGOSOS[el.tagName]) { el.remove(); return; }
+        if (el.tagName === 'FONT') {
+          var sizeMap = { '1':'x-small','2':'small','3':'medium','4':'large','5':'x-large','6':'xx-large','7':'xxx-large' };
+          var size = sizeMap[el.getAttribute('size')] || '';
+          var span = doc.createElement('span');
+          if (size) span.style.fontSize = size;
+          while (el.firstChild) span.appendChild(el.firstChild);
+          el.parentNode.replaceChild(span, el);
+          return;
+        }
         var pai = el.parentNode;
         while (el.firstChild) pai.insertBefore(el.firstChild, el);
         el.remove();
