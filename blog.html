@@ -264,8 +264,11 @@ img,svg{display:block;max-width:100%}
 @media(max-width:760px){.blog-card{grid-template-columns:1fr}.blog-card__cover{min-height:0;aspect-ratio:16/10}}
 /* ---------- índice editorial ---------- */
 .blog-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 0;border-bottom:1px solid var(--line)}
-.blog-top__brand{font-family:var(--display);font-size:1.05rem;font-weight:500;letter-spacing:-.03em}
-.blog-top__brand span{color:var(--accent)}
+.blog-top__brand{display:inline-flex;align-items:center;gap:.55rem;font-family:var(--display);font-size:1.05rem;font-weight:500;letter-spacing:-.03em;text-decoration:none;color:var(--ink)}
+.blog-top__name span{color:var(--accent)}
+.blog-top__mark{position:relative;display:block;width:26px;height:26px;overflow:hidden;border-radius:7px;flex:none}
+.blog-top__mark img{position:absolute;top:0;left:0;height:26px;width:auto;max-width:none}
+@media(min-width:761px){.blog-top__brand{transition:opacity .2s}.blog-top__brand:hover{opacity:.75}}
 .blog-top__nav{display:flex;align-items:center;gap:.25rem;font-size:.62rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
 .blog-top__nav a{padding:.5rem .8rem;border-radius:999px;transition:background-color .25s,color .25s}
 .blog-top__nav a:hover{background:var(--paper-2)}
@@ -306,7 +309,7 @@ img,svg{display:block;max-width:100%}
 
   <!-- topo -->
   <header class="blog-top shell">
-    <a class="blog-top__brand" href="index.html">Emotiss<span>.</span></a>
+    <a class="blog-top__brand" href="index.html" aria-label="Emotiss — início"><span class="blog-top__mark" aria-hidden="true"><img src="img/emotiss-logo.svg" alt=""></span><span class="blog-top__name">Emotiss<span>.</span></span></a>
     <nav class="blog-top__nav" aria-label="Blog">
       <a href="index.html">Início</a>
       <a href="index.html#faq">FAQ</a>
