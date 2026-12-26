@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthed() {
+      return request.auth != null;
+    }
+
+    // Textos do site (documento unico: emotiss)
+    match /emotiss_texts/{docId} {
+      allow read: if true;
+      allow write: if isAuthed()
+                   && docId == 'emotiss'
+                   && request.resource.data.keys().hasOnly([
+                        'heroTitle', 'heroHighlight', 'heroSub',
+                        'sobreTitle', 'sobreP1', 'sobreP2', 'sobreStatement',
+                        'contatoWhats', 'contatoEmail', 'contatoEndereco',
+                        'whatsapp', 'instagram', 'facebook', 'linkedin'
+                      ])
+                   && request.resource.data.size() <= 14
+                   && request.resource.data.values().all(v => v is string && v.size() <= 5000);
+    }
+
+    // Perguntas frequentes
+    match /emotiss_faq/{faqId} {
+      allow read: if true;
+      allow write: if isAuthed()
+                   && faqId.size() > 0 && faqId.size() <= 100
+                   && request.resource.data.keys().hasOnly(['q', 'a', 'cat'])
+                   && request.resource.data.q is string
+                   && request.resource.data.q.size() > 0 && request.resource.data.q.size() <= 500
+                   && request.resource.data.a is string
+                   && request.resource.data.a.size() > 0 && request.resource.data.a.size() <= 20000
+                   && request.resource.data.cat in ['psicoterapia', 'psicologia', 'neuropsicologia', 'saude-mental'];
+    }
+
+    // Posts do blog
+    match /emotiss_blog/{postId} {
+      allow read: if true;
+      allow write: if isAuthed()
+                   && request.resource.data.keys().hasOnly([
+                        'title', 'excerpt', 'content', 'featuredImage', 'tags',
+                        'status', 'createdAt', 'updatedAt', 'publishedAt'
+                      ])
+                   && request.resource.data.title is string && request.resource.data.title.size() <= 300
+                   && request.resource.data.excerpt is string && request.resource.data.excerpt.size() <= 2000
+                   && request.resource.data.content is string && request.resource.data.content.size() <= 1000000
+                   && request.resource.data.featuredImage is string && request.resource.data.featuredImage.size() <= 300000
+                   && request.resource.data.tags is list && request.resource.data.tags.size() <= 20
+                   && request.resource.data.status in ['published', 'draft', 'archived'];
+    }
+
+    // fotos do hero e configuracoes (documento unico: config)
+    match /emotiss_config/{docId} {
+      allow read: if true;
+      allow write: if isAuthed()
+                   && docId == 'config'
+                   && request.resource.data.keys().hasOnly(['heroSlides'])
+                   && request.resource.data.heroSlides is list
+                   && request.resource.data.heroSlides.size() <= 12
+                   && request.resource.data.heroSlides.all(s =>
+                        s is map
+                        && s.keys().hasOnly(['src', 'focusX', 'focusY', 'zoom'])
+                        && s.src is string && s.src.size() <= 300000
+                        && s.focusX is number && s.focusX >= 0 && s.focusX <= 100
+                        && s.focusY is number && s.focusY >= 0 && s.focusY <= 100
+                        && s.zoom is number && s.zoom >= 1 && s.zoom <= 3
+                      );
+    }
+
+    // Nada mais e acessivel
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
