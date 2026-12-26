@@ -518,12 +518,12 @@
       const btn=document.getElementById('btn-salvar-blog'); const old=btn.textContent;
       btn.disabled=true; btn.textContent='Publicando...'; setStatus('saveStateBlog','Publicando post...', true);
       try{
-      if(!confirm('Excluir o post \
-        setStatus('saveStateBlog','âœ… Post publicado no site ('+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+')', true);
+        await db.collection('emotiss_blog').add(dado);
+        setStatus('saveStateBlog','Post publicado no site ('+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+')', true);
         document.getElementById('btn-limpar-blog').click();
         carregarPostsBlog();
       }
-      catch(e){ console.error(e); setStatus('saveStateBlog','âŒ Erro ao publicar: '+e.message, false); }
+      catch(e){ console.error(e); setStatus('saveStateBlog','Erro ao publicar: '+e.message, false); }
       finally{ btn.disabled=false; btn.textContent=old; }
     });
 
