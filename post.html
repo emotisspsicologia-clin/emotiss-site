@@ -735,7 +735,7 @@ img,svg{display:block;max-width:100%}
     }, function(e){ console.warn('RT texts:', e); });
   }
   function load(){
-    return firebase.auth().signInAnonymously().catch(function(){}).then(function(){ startRealtime();
+    return Promise.resolve().then(function(){ startRealtime();
       return Promise.all([
         db.collection('emotiss_blog').orderBy('createdAt','desc').get().catch(function(){return null;}),
         db.collection('emotiss_texts').doc('emotiss').get().catch(function(){return null;})

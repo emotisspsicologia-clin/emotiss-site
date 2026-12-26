@@ -1258,7 +1258,7 @@ img,svg{display:block;max-width:100%}
   var listeners = [];
   function emit(){ listeners.forEach(function(fn){ try{ fn(state); }catch(e){} }); }
   function load(){
-    return firebase.auth().signInAnonymously().catch(function(){ return null; }).then(function(){
+    return Promise.resolve().then(function(){
       return Promise.all([
         db.collection('emotiss_texts').doc('emotiss').get().catch(function(){ return null; }),
         db.collection('emotiss_faq').get().catch(function(){ return null; }),
@@ -1314,7 +1314,7 @@ img,svg{display:block;max-width:100%}
   }
   // auto-load and expose
   window.EmotissFirebase = { db: db, load: load, startRealtime: startRealtime };
-  firebase.auth().onAuthStateChanged(function(user){ if(user){ startRealtime(); } });
+  startRealtime();
 })();
 </script>
 

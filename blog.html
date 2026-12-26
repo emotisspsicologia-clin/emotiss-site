@@ -413,7 +413,7 @@ img,svg{display:block;max-width:100%}
         '</span></a>';
     }).join('');
   }
-  firebase.auth().signInAnonymously().catch(function(){}).then(function(){
+  Promise.resolve().then(function(){
     db.collection('emotiss_blog').orderBy('createdAt','desc').onSnapshot(function(snap){
       var posts=[]; snap.forEach(function(doc){ var d=doc.data()||{}; d.id=doc.id; posts.push(d); });
       render(posts);
