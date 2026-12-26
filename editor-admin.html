@@ -197,7 +197,9 @@ input[type=range]{accent-color:var(--accent);vertical-align:middle;max-width:140
  <label class="f" for="loginEmail">E-mail</label><input class="in" id="loginEmail" type="email" autocomplete="username" value="emotiss.psicologia@gmail.com" required>
  <label class="f" for="loginPass">Senha</label><input class="in" id="loginPass" type="password" autocomplete="current-password" required>
  <p class="hint" id="loginErr"></p>
- <button class="primary" id="loginBtn" type="submit">Entrar</button>
+ <button class="primary" id="loginGoogle" type="button" style="width:100%">Entrar com Google</button>
+ <p class="hint" style="text-align:center;margin:.8rem 0 .4rem">ou</p>
+ <button class="ghost" id="loginBtn" type="submit" style="width:100%">Entrar com e-mail e senha</button>
 </form></div><script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
@@ -786,7 +788,19 @@ async function start(){
     catch(ex){err.textContent=(ex.code==='auth/invalid-credential'||ex.code==='auth/wrong-password'||ex.code==='auth/user-not-found')?'E-mail ou senha inv\u00e1lidos.':(ex.message||'Falha ao entrar.');}
     finally{btn.disabled=false;}
   };
-  $('logout').onclick=()=>firebase.auth().signOut();
+  $('loginGoogle').onclick=async ()=>{
+  const err=$('loginErr'),btn=$('loginGoogle');err.textContent='';btn.disabled=true;
+  try{
+    const prov=new firebase.auth.GoogleAuthProvider();
+    prov.setCustomParameters({prompt:'select_account'});
+    await firebase.auth().signInWithPopup(prov);
+  }catch(ex){
+    if(ex.code==='auth/popup-blocked'||ex.code==='auth/operation-not-supported-in-this-environment'){
+      try{await firebase.auth().signInWithRedirect(new firebase.auth.GoogleAuthProvider());return;}catch(e2){err.textContent=e2.message||'Falha ao entrar.';}
+    }else if(ex.code!=='auth/popup-closed-by-user'){err.textContent=ex.message||'Falha ao entrar com Google.';}
+  }finally{btn.disabled=false;}
+};
+$('logout').onclick=()=>firebase.auth().signOut();
   firebase.auth().onAuthStateChanged(function(user){
     const ok=!!(user&&db);
     $('login').hidden=ok;$('logout').hidden=!ok;
