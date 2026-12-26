@@ -1262,7 +1262,8 @@ img,svg{display:block;max-width:100%}
       return Promise.all([
         db.collection('emotiss_texts').doc('emotiss').get().catch(function(){ return null; }),
         db.collection('emotiss_faq').get().catch(function(){ return null; }),
-        db.collection('emotiss_blog').orderBy('createdAt','desc').get().catch(function(){ return null; })
+        db.collection('emotiss_blog').orderBy('createdAt','desc').get().catch(function(){ return null; }),
+        db.collection('emotiss_config').doc('config').get().catch(function(){ return null; })
       ]);
     }).then(function(res){
       var tDoc = res[0], faqSnap = res[1], blogSnap = res[2];
@@ -1277,6 +1278,7 @@ img,svg{display:block;max-width:100%}
         blogSnap.forEach(function(doc){ posts.push(normalizePost(doc.id, doc.data())); });
         state.posts = posts;
       }
+      setSlides(res[3]);
       window.emotissTexts = state.texts || window.emotissTexts;
       window.emotissFaqItems = state.faq || window.emotissFaqItems;
       emit();
@@ -1289,8 +1291,13 @@ img,svg{display:block;max-width:100%}
     published: function(data){ return (data && data.posts ? data.posts : []).filter(function(p){ return (p.status||'published') === 'published'; }); },
     esc: esc
   };
+  function setSlides(doc){
+    var s = doc && doc.exists && (doc.data() || {}).heroSlides;
+    if (s && s.length) state.media = { hero: s };
+  }
   // real-time listeners (atualização automática)
   function startRealtime(){
+    db.collection('emotiss_config').doc('config').onSnapshot(function(doc){ setSlides(doc); emit(); }, function(e){ console.warn('RT config:', e); });
     db.collection('emotiss_texts').doc('emotiss').onSnapshot(function(doc){
       if(doc.exists){ state.texts = doc.data() || {}; window.emotissTexts = state.texts; emit(); }
     }, function(e){ console.warn('RT texts:', e); });
