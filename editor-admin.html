@@ -187,33 +187,39 @@
               <div class="blog-grid blog-editor-wrap" id="blogEditor">
               <div><h2>Editor do blog</h2><p>Crie posts no formato de card que aparece na home e no blog do site.</p></div>
               <button type="button" class="btn-link" id="btnExpandBlog">Ampliar editor</button>
-                  <div class="subpanel__body">
-                    <div class="field"><label for="txt-blog-title">Título do post</label><input class="input" id="txt-blog-title" type="text" placeholder="Ex.: Boas vindas Ã  Emotiss."></div>
-                    <div class="field"><label for="txt-blog-excerpt">Resumo (excerpt)</label><textarea class="textarea" id="txt-blog-excerpt" rows="3" placeholder="Um resumo curto que convida a leitura..."></textarea><div class="help">Aparece no card. Ideal: 1 a 2 frases.</div></div>
-                    <div class="grid-2">
+            </div>
+            <div class="module-body">
+              <div class="grid-2">
+                <div>
                   <div class="subpanel__head"><h3>Conteúdo do post</h3></div>
-                        <label for="txt-blog-img">Imagem de capa</label>
-                    <div class="field"><label for="txt-blog-title">Título do post</label><input class="input" id="txt-blog-title" type="text" placeholder="Ex.: Boas vindas à Emotiss."></div>
-                    <div class="field"><label for="txt-blog-excerpt">Resumo (excerpt)</label><textarea class="textarea" id="txt-blog-excerpt" rows="3" placeholder="Um resumo curto que convida a leitura..."></textarea><div class="help">Aparece no card. Ideal: 1 a 2 frases.</div></div>
-                        <label for="txt-blog-img">Imagem de capa</label>
-                            <img class="upload-preview-thumb" id="uploadPreview" src="img/espaco-luz.jpg" alt="" onerror="this.style.display='none'">
-                            <div class="upload-meta">
-                              <strong>Arraste uma imagem ou clique para enviar</strong>
-                              <span id="uploadMeta">JPG/PNG/WebP. Local: <code>img/uploads/</code>. Upload direto: requer Firebase Storage.</span>
-                              <div class="upload-actions"><span class="btn-upload primary">Escolher imagem</span><button type="button" class="btn-upload" id="btnClearImage">Remover</button></div>
-                            </div>
-                            <input class="file-input-hidden" id="postImageFile" type="file" accept="image/*">
-                              <strong>Arraste uma imagem ou clique para enviar</strong>
-                              <span id="uploadMeta">JPG/PNG/WebP. Local: <code>img/uploads/</code>. Upload direto: requer Firebase Storage.</span>
+                  <div class="field"><label for="txt-blog-title">Título do post</label><input class="input" id="txt-blog-title" type="text" placeholder="Ex.: Boas vindas à Emotiss."></div>
+                  <div class="field"><label for="txt-blog-excerpt">Resumo (excerpt)</label><textarea class="textarea" id="txt-blog-excerpt" rows="3" placeholder="Um resumo curto que convida a leitura..."></textarea><div class="help">Aparece no card. Ideal: 1 a 2 frases.</div></div>
+                  <div class="field">
+                    <label for="txt-blog-img">Imagem de capa</label>
+                    <input class="input" id="txt-blog-img" type="text" placeholder="img/espaco-luz.jpg" style="margin-bottom:.6rem">
+                    <div class="upload-box" id="uploadDrop">
+                      <div class="upload-drop" style="border:none;padding:0;background:transparent">
+                        <img class="upload-preview-thumb" id="uploadPreview" src="img/espaco-luz.jpg" alt="" onerror="this.style.display='none'">
+                        <div class="upload-meta">
+                          <strong>Arraste uma imagem ou escolha um arquivo</strong>
+                          <span id="uploadMeta">JPG/PNG/WebP. Use caminho local (ex.: <code>img/uploads/foto.jpg</code>) ou URL.</span>
+                          <div class="upload-actions">
+                            <button type="button" class="btn-upload primary" id="btnPickImage">Escolher imagem</button>
+                            <button type="button" class="btn-upload" id="btnClearImage">Remover</button>
+                          </div>
+                          <div class="help" style="margin-top:.45rem">Caminho atual: <code id="uploadPathValue">img/espaco-luz.jpg</code></div>
                         </div>
                       </div>
-                      <div class="field"><label for="txt-blog-status">Status</label>
-                        <select id="txt-blog-status"><option value="published" selected>Publicado</option><option value="draft">Rascunho</option><option value="archived">Arquivado</option></select>
-                      </div>
+                      <input class="file-input-hidden" id="postImageFile" type="file" accept="image/*">
                     </div>
-                    <div class="field"><label for="txt-blog-tags">Tags (separadas por vírgula)</label><input class="input" id="txt-blog-tags" type="text" placeholder="psicoterapia, acolhimento"><div class="chips" id="blog-tag-chips"></div></div>
-                    <div class="field">
-                      <label for="txt-blog-content">Conteúdo <span style="font-weight:400;color:var(--ink-soft)">(barra flutuante)</span></label>
+                  </div>
+                  <div class="field"><label for="txt-blog-status">Status</label>
+                    <select id="txt-blog-status"><option value="published" selected>Publicado</option><option value="draft">Rascunho</option><option value="archived">Arquivado</option></select>
+                  </div>
+                  <div class="field"><label for="txt-blog-tags">Tags (separadas por vírgula)</label><input class="input" id="txt-blog-tags" type="text" placeholder="psicoterapia, acolhimento"><div class="chips" id="blog-tag-chips"></div></div>
+                  <div class="field">
+                    <label for="txt-blog-content">Conteúdo <span style="font-weight:400;color:var(--ink-soft)">(barra flutuante)</span></label>
+                    <div class="editor-wrap" id="editorWrap">
                       <div class="editor-wrap" id="editorWrap">
                         <div class="float-toolbar" id="floatToolbar" aria-label="Ferramentas de formatação">
                           <button type="button" class="tool-btn" data-cmd="bold" title="Negrito"><strong>B</strong></button>
@@ -597,6 +603,8 @@
         setStatus('saveStateBlog','Use imagem por caminho/URL (Storage não ativo).', false);
       }
     }
+    const btnPickImage = document.getElementById('btnPickImage');
+    if(btnPickImage) btnPickImage.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); imageFile.click(); });
     imageFile.addEventListener('change', ()=>{ const file=imageFile.files&&imageFile.files[0]; if(file) uploadImageToStorage(file); });
     ['dragenter','dragover'].forEach(evt=>uploadDrop.addEventListener(evt,(e)=>{e.preventDefault();uploadDrop.style.borderColor='rgba(199,96,58,.7)';}));
     ['dragleave','drop'].forEach(evt=>uploadDrop.addEventListener(evt,(e)=>{e.preventDefault();uploadDrop.style.borderColor='';}));
