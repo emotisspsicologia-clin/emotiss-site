@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://*.googleapis.com https://*.gstatic.com https://www.googleapis.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebaseio.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Boas-vindas à Emotiss. · Blog Emotiss</title>
 <meta name="description" content="Uma história que começou com o propósito de reunir ciência e acolhimento. Conheça o blog da Emotiss.">
 <link rel="canonical" href="https://emotiss.com.br/blog/boas-vindas.html">
@@ -600,7 +600,74 @@ img,svg{display:block;max-width:100%}
   </div>
 </footer>
 
-<script src="content.js"></script>
+<!-- Firebase (sincronização com editor) -->
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+<script>
+(function(){
+  var firebaseConfig={apiKey:"AIzaSyCKeV_r47AlP2IMAZ760c9aLn0bSQBhypg",authDomain:"central-emotiss.firebaseapp.com",projectId:"central-emotiss",storageBucket:"central-emotiss.firebasestorage.app",messagingSenderId:"960084497036",appId:"1:960084497036:web:3222ff23ff842823ace1a9"};
+  if(!window.firebase) return;
+  if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  var db=firebase.firestore();
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+  function formatDate(iso){ if(!iso) return ''; try{ var d=new Date(iso); return isNaN(d)?'':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}).replace('.',''); }catch(e){ return ''; } }
+  function formatDateTime(iso){ return formatDate(iso); }
+  function sanitize(html){
+    if(!html) return '';
+    var s=String(html);
+    // if looks like plain text, convert to paragraphs
+    if(!/<[a-z][\s\S]*>/i.test(s)){
+      return s.split(/\n{2,}/).map(function(p){ return '<p>'+esc(p).replace(/\n/g,'<br>')+'</p>'; }).join('');
+    }
+    return s; // already HTML (trusted from editor)
+  }
+  function normalizePost(id,p){
+    p=p||{};
+    return {
+      id:id,
+      title:p.title||'',
+      excerpt:p.excerpt||'',
+      body:p.content||p.body||p.excerpt||'',
+      cover:p.featuredImage||p.cover||p.image||'',
+      category:(p.tags&&p.tags[0])||p.category||'Blog Emotiss',
+      tags:p.tags||[],
+      status:p.status||'published',
+      createdAt:p.createdAt||'',
+      updatedAt:p.updatedAt||p.createdAt||'',
+      author:p.author||'Equipe Emotiss'
+    };
+  }
+  var state={posts:[],texts:null,faq:[]};
+  var listeners=[];
+  function emit(){ listeners.forEach(function(fn){ try{ fn(state);}catch(e){} }); }
+  function load(){
+    return firebase.auth().signInAnonymously().catch(function(){}).then(function(){
+      return Promise.all([
+        db.collection('emotiss_blog').orderBy('createdAt','desc').get().catch(function(){return null;}),
+        db.collection('emotiss_texts').doc('emotiss').get().catch(function(){return null;})
+      ]);
+    }).then(function(res){
+      var blogSnap=res[0], tDoc=res[1];
+      var posts=[]; if(blogSnap){ blogSnap.forEach(function(doc){ posts.push(normalizePost(doc.id, doc.data())); }); }
+      state.posts=posts;
+      if(tDoc && tDoc.exists) state.texts=tDoc.data()||{};
+      emit();
+      return state;
+    }).catch(function(err){ console.warn('Firebase post:', err); return state; });
+  }
+  window.EmotissContent={
+    load:load,
+    onChange:function(fn){ listeners.push(fn); },
+    published:function(data){ return (data&&data.posts?data.posts:[]).filter(function(p){ return (p.status||'published')==='published'; }); },
+    esc:esc,
+    sanitize:sanitize,
+    formatDate:formatDate,
+    formatDateTime:formatDateTime
+  };
+})();
+</script>
+<!-- content.js removido: hidratação via Firebase -->
 <script>
 (function () {
   if ('IntersectionObserver' in window) {
@@ -999,3 +1066,4 @@ img,svg{display:block;max-width:100%}
 
 </body>
 </html>
+
