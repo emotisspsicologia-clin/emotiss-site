@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://*.googleapis.com https://*.gstatic.com https://www.googleapis.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebaseio.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Blog Emotiss · Emotiss</title>
 <meta name="description" content="Textos sobre psicologia, saúde mental e o cuidado que acontece no dia a dia, pela Emotiss.">
 <meta name="theme-color" content="#F4EFE5">
@@ -332,22 +332,9 @@ img,svg{display:block;max-width:100%}
       <span class="blog-index-count">1 texto</span>
     </div>
     <div class="blog-index">
-      <a class="blog-card blog-card--destaque reveal" href="blog/boas-vindas.html">
-        <span class="blog-card__cover">
-          <img src="img/espaco-luz.jpg" alt="" width="2000" height="1333" loading="lazy">
-          <span class="blog-card__tag">Destaque</span>
-        </span>
-        <span class="blog-card__body">
-          <span class="blog-card__meta">Psicologia · 22 dez 2026 · 4 min de leitura</span>
-          <span class="blog-card__title">Boas vindas à Emotiss.</span>
-          <span class="blog-card__excerpt">Uma história que começou com o propósito de reunir ciência e acolhimento.</span>
-          <span class="blog-card__autor"><span class="blog-card__avatar">E</span>Equipe Emotiss</span>
-          <span class="blog-card__link">Ler publicação <span aria-hidden="true">→</span></span>
-        </span>
-      </a>
+    <div class="blog-index" id="blog-index">
+      <div style="padding:2rem;border:1px solid var(--line);border-radius:18px;background:#FBF8F1;color:var(--ink-soft)">Carregando publicações...</div>
     </div>
-  </section>
-
   <!-- fim -->
   <section class="post-end shell">
 
@@ -388,7 +375,52 @@ img,svg{display:block;max-width:100%}
   </div>
 </footer>
 
-<script src="content.js"></script>
+<!-- Firebase (sincronização com editor) -->
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+<script>
+(function(){
+  var firebaseConfig={apiKey:"AIzaSyCKeV_r47AlP2IMAZ760c9aLn0bSQBhypg",authDomain:"central-emotiss.firebaseapp.com",projectId:"central-emotiss",storageBucket:"central-emotiss.firebasestorage.app",messagingSenderId:"960084497036",appId:"1:960084497036:web:3222ff23ff842823ace1a9"};
+  if(!window.firebase) return;
+  if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  var db=firebase.firestore();
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+  function fmtDate(iso){ if(!iso) return ''; try{ var d=new Date(iso); return isNaN(d)?'':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}).replace('.',''); }catch(e){ return ''; } }
+  function render(posts){
+    var el=document.getElementById('blog-index'); var count=document.querySelector('.blog-index-count');
+    if(!el) return;
+    var pub=posts.filter(function(p){return (p.status||'published')==='published';});
+    if(count) count.textContent = pub.length===1?'1 texto':pub.length+' textos';
+    if(!pub.length){ el.innerHTML='<div style="padding:2rem;border:1px solid var(--line);border-radius:18px;background:#FBF8F1;color:var(--ink-soft)">Nenhuma publicação no momento.</div>'; return; }
+    el.innerHTML = pub.map(function(p, i){
+      var cat = (p.tags&&p.tags[0]) || 'Psicologia';
+      var date = fmtDate(p.createdAt);
+      var meta = esc(cat) + (date ? ' • '+esc(date) : '');
+      var cover = p.featuredImage || p.cover || 'img/espaco-luz.jpg';
+      var href = p.url || ('post.html?post=' + encodeURIComponent(p.id||''));
+      var excerpt = p.excerpt || '';
+      var cls = i===0 ? 'blog-card blog-card--destaque reveal in' : 'blog-card reveal in';
+      return '<a class="'+cls+'" href="'+esc(href)+'">'+
+        '<span class="blog-card__cover"><img src="'+esc(cover)+'" alt="" loading="lazy">'+(i===0?'<span class="blog-card__tag">Destaque</span>':'')+'</span>'+
+        '<span class="blog-card__body">'+
+          '<span class="blog-card__meta">'+meta+'</span>'+
+          '<span class="blog-card__title">'+esc(p.title||'')+'</span>'+
+          '<span class="blog-card__excerpt">'+esc(excerpt)+'</span>'+
+          '<span class="blog-card__autor"><span class="blog-card__avatar">E</span>Equipe Emotiss</span>'+
+          '<span class="blog-card__link">Ler publicação <span aria-hidden="true">→</span></span>'+
+        '</span></a>';
+    }).join('');
+  }
+  firebase.auth().signInAnonymously().catch(function(){}).then(function(){
+    return db.collection('emotiss_blog').orderBy('createdAt','desc').get();
+  }).then(function(snap){
+    var posts=[]; snap.forEach(function(doc){ var d=doc.data()||{}; d.id=doc.id; posts.push(d); });
+    render(posts);
+  }).catch(function(err){ console.warn('Firebase blog:', err); var el=document.getElementById('blog-index'); if(el) el.innerHTML='<div style="padding:2rem;border:1px solid var(--line);border-radius:18px;background:#FBF8F1;color:var(--ink-soft)">Não foi possível carregar publicações.</div>'; });
+})();
+</script>
+<!-- content.js removido: hidratação via Firebase -->
 <script>
 (function () {
   if ('IntersectionObserver' in window) {
@@ -490,3 +522,4 @@ img,svg{display:block;max-width:100%}
 
 </body>
 </html>
+
