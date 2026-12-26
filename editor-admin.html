@@ -285,6 +285,7 @@ const $=id=>document.getElementById(id), $$=s=>Array.from(document.querySelector
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e;};
 const DEFAULT_COVER='img/espaco-luz.jpg', LIMIT=950000;
 const ls={get(k){try{return JSON.parse(localStorage.getItem('emo:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('emo:'+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem('emo:'+k)}catch(e){}}};
+let rtLive=false;
 let db=null, tab='blog', mode='article', device='desktop';
 let posts=[], faqs=[], texts={}, slides=[], slidesBase='';
 let loaded={posts:false,texts:false,faq:false,slides:false};
@@ -746,6 +747,19 @@ function show(t){
 $$('[data-tab]').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 addEventListener('beforeunload',()=>{if(saveTimer){clearTimeout(saveTimer);autosave();}});
 
+let rtWarned=false;
+const sectionDirty=s=>s==='blog'?!!ls.get(draftKey())
+  :s==='textos'?!!ls.get('texts')
+  :s==='faq'?Object.keys(localStorage).some(k=>k.startsWith('emo:faq:'))
+  :!!ls.get('slides');
+function protect(section){
+  if(sectionDirty(section)){
+    if(!rtWarned){rtWarned=true;say('Publica\u00e7\u00e3o externa detectada. Descarte o rascunho para sincronizar.',true);}
+    return true;
+  }
+  return false;
+}
+function syncNotice(){say('Altera\u00e7\u00f5es externas sincronizadas \u00e0s '+hhmm());}
 async function start(){
   try{
     if(!window.firebase)throw new Error('sem SDK');
@@ -755,18 +769,59 @@ async function start(){
   }catch(e){console.warn(e);db=null;}
   const rows=s=>{const a=[];s.forEach(d=>a.push({...d.data(),id:d.id}));return a;};
   if(db)await Promise.all([
-    db.collection('emotiss_blog').orderBy('createdAt','desc').get().then(s=>{posts=rows(s);loaded.posts=true;}),
-    db.collection('emotiss_texts').doc('emotiss').get().then(d=>{texts=d.exists?d.data():{};loaded.texts=true;}),
-    db.collection('emotiss_faq').get().then(s=>{faqs=rows(s);loaded.faq=true;}),
-    db.collection('emotiss_config').doc('config').get().then(d=>{const s=d.exists&&d.data().heroSlides;if(s&&s.length)slides=s;loaded.slides=true;})
-  ].map(p=>p.catch(e=>console.warn(e))));
+    new Promise(res=>db.collection('emotiss_blog').orderBy('createdAt','desc').onSnapshot(s=>{
+      loaded.posts=true;
+      if(!protect('blog')){
+        const prev=post&&post.id?post.id:null;
+        posts=rows(s);
+        if(prev&&tab==='blog'){
+          const match=posts.find(p=>p.id===prev);
+          if(match)openPost(match); else openPost(null);
+        }
+        drawPosts();
+        if(rtLive)syncNotice();
+      }
+      res();
+    },e=>{console.warn('RT posts:',e);res();})),
+    new Promise(res=>db.collection('emotiss_texts').doc('emotiss').onSnapshot(d=>{
+      loaded.texts=true;
+      if(!protect('textos')){
+        texts=d.exists?(d.data()||{}):{};
+        if(tab==='textos')drawTexts();
+        preview();
+        if(rtLive)syncNotice();
+      }
+      res();
+    },e=>{console.warn('RT texts:',e);res();})),
+    new Promise(res=>db.collection('emotiss_faq').onSnapshot(s=>{
+      loaded.faq=true;
+      if(!protect('faq')){
+        faqs=rows(s);
+        if(faqId&&!faqs.some(f=>f.id===faqId))faqId=null;
+        if(tab==='faq')openFaq(faqId); else drawFaqs();
+        if(rtLive)syncNotice();
+      }
+      res();
+    },e=>{console.warn('RT faq:',e);res();})),
+    new Promise(res=>db.collection('emotiss_config').doc('config').onSnapshot(d=>{
+      loaded.slides=true;
+      const remote=d.exists&&d.data()&&d.data().heroSlides;
+      if(!protect('slides')){
+        if(remote&&remote.length)slides=remote;
+        slidesBase=JSON.stringify(slides);
+        if(rtLive){slides=ls.get('slides')||JSON.parse(slidesBase);drawSlides();preview();syncNotice();}
+      }
+      res();
+    },e=>{console.warn('RT slides:',e);res();}))
+  ]);
+  rtLive=true;
   if(!slides.length)slides=SITE.slides;
   slidesBase=JSON.stringify(slides);slides=ls.get('slides')||JSON.parse(slidesBase);
   openPost(null);drawTexts();drawSlides();openFaq(null);
   const h=location.hash.slice(1);show(['blog','textos','faq','imagens'].includes(h)?h:'blog');
   const ok=Object.values(loaded).every(Boolean);
-  $('publish').disabled=false;
-  say(ok?(hasDraft()?'Recuperei alterações ainda não publicadas':'Conectado'):'Sem acesso a parte do Firebase',!ok);
+  $('publish').disabled=!db;
+  say(ok?(hasDraft()?'Recuperei altera\u00e7\u00f5es ainda n\u00e3o publicadas':'Conectado'):'Sem acesso a parte do Firebase',!ok);
 }
 $('publish').disabled=true;
 start();

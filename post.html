@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -723,8 +723,19 @@ img,svg{display:block;max-width:100%}
   var state={posts:[],texts:null,faq:[]};
   var listeners=[];
   function emit(){ listeners.forEach(function(fn){ try{ fn(state);}catch(e){} }); }
+  var rtStarted=false;
+  function startRealtime(){
+    if(rtStarted||!db) return; rtStarted=true;
+    db.collection('emotiss_blog').orderBy('createdAt','desc').onSnapshot(function(snap){
+      var posts=[]; snap.forEach(function(doc){ posts.push(normalizePost(doc.id, doc.data())); });
+      state.posts=posts; emit();
+    }, function(e){ console.warn('RT blog:', e); });
+    db.collection('emotiss_texts').doc('emotiss').onSnapshot(function(doc){
+      state.texts=doc.exists?(doc.data()||{}):{}; emit();
+    }, function(e){ console.warn('RT texts:', e); });
+  }
   function load(){
-    return firebase.auth().signInAnonymously().catch(function(){}).then(function(){
+    return firebase.auth().signInAnonymously().catch(function(){}).then(function(){ startRealtime();
       return Promise.all([
         db.collection('emotiss_blog').orderBy('createdAt','desc').get().catch(function(){return null;}),
         db.collection('emotiss_texts').doc('emotiss').get().catch(function(){return null;})
@@ -740,6 +751,7 @@ img,svg{display:block;max-width:100%}
   }
   window.EmotissContent={
     load:load,
+    startRealtime:startRealtime,
     onChange:function(fn){ listeners.push(fn); },
     published:function(data){ return (data&&data.posts?data.posts:[]).filter(function(p){ return (p.status||'published')==='published'; }); },
     esc:esc,

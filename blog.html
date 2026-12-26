@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -414,11 +414,15 @@ img,svg{display:block;max-width:100%}
     }).join('');
   }
   firebase.auth().signInAnonymously().catch(function(){}).then(function(){
-    return db.collection('emotiss_blog').orderBy('createdAt','desc').get();
-  }).then(function(snap){
-    var posts=[]; snap.forEach(function(doc){ var d=doc.data()||{}; d.id=doc.id; posts.push(d); });
-    render(posts);
-  }).catch(function(err){ console.warn('Firebase blog:', err); var el=document.getElementById('blog-index'); if(el) el.innerHTML='<div style="padding:2rem;border:1px solid var(--line);border-radius:18px;background:#FBF8F1;color:var(--ink-soft)">Não foi possível carregar publicações.</div>'; });
+    db.collection('emotiss_blog').orderBy('createdAt','desc').onSnapshot(function(snap){
+      var posts=[]; snap.forEach(function(doc){ var d=doc.data()||{}; d.id=doc.id; posts.push(d); });
+      render(posts);
+    }, function(err){
+      console.warn('Firebase blog:', err);
+      var el=document.getElementById('blog-index');
+      if(el) el.innerHTML='<div style="padding:2rem;border:1px solid var(--line);border-radius:18px;background:#FBF8F1;color:var(--ink-soft)">Nenhuma publica&ccedil;&atilde;o no momento.</div>';
+    });
+  }).catch(function(err){ console.warn('Firebase auth:', err); });
 })();
 </script>
 <!-- content.js removido: hidratação via Firebase -->
@@ -479,47 +483,6 @@ img,svg{display:block;max-width:100%}
 })();
 </script>
 
-<script>
-(function () {
-  if (!window.EmotissContent) return;
-  function render(data) {
-    if (!data || !Array.isArray(data.posts)) return;
-    var posts = EmotissContent.published(data);
-    var wrap = document.querySelector('.blog-index');
-    if (!wrap) return;
-    var esc = EmotissContent.esc;
-    var autores = data.authors || (data.author ? [data.author] : []);
-    wrap.innerHTML = posts.length ? posts.map(function (p, i) {
-      var link = 'blog/' + encodeURIComponent(p.id) + '.html';
-      var capa = p.cover ? '<img src="' + esc(p.cover) + '" alt="" loading="lazy">' : '';
-      var meta = esc(p.category || 'Blog Emotiss') + (p.updatedAt ? ' · ' + EmotissContent.formatDate(p.updatedAt) : '');
-      if (i === 0) {
-        var autor = autores.filter(function (x) { return x.id === p.authorId; })[0] || autores[0] || {};
-        var nomeAutor = autor.name || 'Equipe Emotiss';
-        return '<a class="blog-card blog-card--destaque" href="' + link + '">' +
-          '<span class="blog-card__cover">' + capa + '<span class="blog-card__tag">Destaque</span></span>' +
-          '<span class="blog-card__body">' +
-            '<span class="blog-card__meta">' + meta + '</span>' +
-            '<span class="blog-card__title">' + esc(p.title) + '</span>' +
-            '<span class="blog-card__excerpt">' + esc(p.excerpt) + '</span>' +
-            '<span class="blog-card__autor"><span class="blog-card__avatar">' + esc(nomeAutor.charAt(0).toUpperCase()) + '</span>' + esc(nomeAutor) + '</span>' +
-            '<span class="blog-card__link">Ler publicação <span aria-hidden="true">→</span></span>' +
-          '</span>' +
-        '</a>';
-      }
-      return '<a class="blog-linha" href="' + link + '">' +
-        '<span class="blog-linha__data">' + (p.updatedAt ? EmotissContent.formatDate(p.updatedAt) : '') + '</span>' +
-        '<span class="blog-linha__t">' + esc(p.title) + '</span>' +
-        '<span class="blog-linha__go" aria-hidden="true">↗</span>' +
-      '</a>';
-    }).join('') : '<div class="blog-vazio"><img src="img/coral-icone.svg" alt="" aria-hidden="true"><b>Os primeiros textos estão a caminho.</b><p>Enquanto isso, fale com a gente ou conheça os serviços.</p><a class="pill pill--ink pill--sm" href="https://wa.me/5531988374248" target="_blank" rel="noopener">WhatsApp <span aria-hidden="true">↗</span></a></div>';
-    var count = document.querySelector('.blog-index-count');
-    if (count) count.textContent = posts.length === 1 ? '1 texto' : posts.length + ' textos';
-  }
-  EmotissContent.load().then(render);
-  EmotissContent.onChange(function (data) { if (data) render(data); });
-})();
-</script>
 
 </body>
 </html>
