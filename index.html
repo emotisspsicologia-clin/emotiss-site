@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -1289,32 +1289,25 @@ img,svg{display:block;max-width:100%}
     published: function(data){ return (data && data.posts ? data.posts : []).filter(function(p){ return (p.status||'published') === 'published'; }); },
     esc: esc
   };
+  // real-time listeners (atualização automática)
+  function startRealtime(){
+    db.collection('emotiss_texts').doc('emotiss').onSnapshot(function(doc){
+      if(doc.exists){ state.texts = doc.data() || {}; window.emotissTexts = state.texts; emit(); }
+    }, function(e){ console.warn('RT texts:', e); });
+    db.collection('emotiss_faq').onSnapshot(function(snap){
+      var faqs = [];
+      snap.forEach(function(doc){ var d=doc.data()||{}; faqs.push({ id: doc.id, cat: d.cat||'psicoterapia', q: d.q||'', a: d.a||'' }); });
+      state.faq = faqs; window.emotissFaqItems = state.faq; emit();
+    }, function(e){ console.warn('RT faq:', e); });
+    db.collection('emotiss_blog').orderBy('createdAt','desc').onSnapshot(function(snap){
+      var posts = [];
+      snap.forEach(function(doc){ posts.push(normalizePost(doc.id, doc.data())); });
+      state.posts = posts; emit();
+    }, function(e){ console.warn('RT blog:', e); });
+  }
   // auto-load and expose
-  window.EmotissFirebase = { db: db, load: load };
-})();
-// Real-time listeners for automatic updates
-(function(){
-  var db = window.EmotissFirebase.db;
-  if(!db) return;
-  db.collection('emotiss_texts').doc('emotiss').onSnapshot(function(doc){
-    if(doc.exists){
-      var state = { texts: doc.data() || {}, faq: window.emotissFaqItems || [], posts: window.emotissPosts || [] };
-      window.EmotissContent.onChange(state);
-    }
-  });
-  db.collection('emotiss_faq').onSnapshot(function(snap){
-    var faqs = [];
-    snap.forEach(function(doc){ var d=doc.data()||{}; faqs.push({ id: doc.id, cat: d.cat||'psicoterapia', q: d.q||'', a: d.a||'' }); });
-    var state = { texts: window.emotissTexts || null, faq: faqs, posts: window.emotissPosts || [] };
-    window.EmotissContent.onChange(state);
-  });
-  db.collection('emotiss_blog').orderBy('createdAt','desc').onSnapshot(function(snap){
-    var posts = [];
-    snap.forEach(function(doc){ posts.push({ id: doc.id, title: doc.data().title||'', excerpt: doc.data().excerpt||'', content: doc.data().content||'', cover: doc.data().featuredImage||doc.data().cover||doc.data().image||'', category: doc.data().tags&&doc.data().tags.length?doc.data().tags[0]:'Blog Emotiss', tags: doc.data().tags||[], status: doc.data().status||'published' }); });
-    var state = { texts: window.emotissTexts || null, faq: window.emotissFaqItems || [], posts: posts };
-    window.EmotissContent.onChange(state);
-  });
-})();
+  window.EmotissFirebase = { db: db, load: load, startRealtime: startRealtime };
+  firebase.auth().onAuthStateChanged(function(user){ if(user){ startRealtime(); } });
 })();
 </script>
 
