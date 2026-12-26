@@ -781,7 +781,10 @@ async function start(){
     db=firebase.firestore();
 
   }catch(e){console.warn(e);db=null;}
-  if(!window.firebase||!firebase.auth){say('Sem SDK do Firebase',true);return;}
+  texts=Object.assign({},SITE.defaults||{},texts);
+  slides=ls.get('slides')||SITE.slides||[];slidesBase=JSON.stringify(slides);
+  openPost(null);openFaq(null);drawTexts();drawFaqs();drawSlides();
+  const h0=location.hash.slice(1);show(['blog','textos','faq','imagens'].includes(h0)?h0:'blog');  if(!window.firebase||!firebase.auth){say('Sem SDK do Firebase',true);return;}
   $('loginForm').onsubmit=async e=>{
     e.preventDefault();const err=$('loginErr'),btn=$('loginBtn');err.textContent='';btn.disabled=true;
     try{await firebase.auth().signInWithEmailAndPassword($('loginEmail').value.trim(),$('loginPass').value);$('loginPass').value='';}
