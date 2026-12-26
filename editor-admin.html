@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Emotiss - Editor de Conteúdo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--gutter:clamp(16px,3.5vw,34px);--maxw:1440px;--sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--display:"Manrope","Figtree",system-ui,sans-serif;--paper:#F4EFE5;--paper-2:#EAE2D3;--ink:#121110;--ink-soft:#6E6960;--line:rgba(18,17,16,.13);--line-strong:rgba(18,17,16,.28);--accent:#C7603A;--accent-soft:rgba(199,96,58,.10);--ok:#5E8C5A;--ok-soft:rgba(94,140,90,.12);--radius:16px;--shadow:0 14px 36px -24px rgba(18,17,16,.28)}
+    *{box-sizing:border-box} body{margin:0;font-family:var(--sans);color:var(--ink);line-height:1.5;background:radial-gradient(900px 520px at 88% -5%, rgba(199,96,58,.10), transparent 60%),radial-gradient(700px 420px at 0% 10%, rgba(53,52,46,.07), transparent 60%),linear-gradient(180deg,#F8F4EC 0%, #F4EFE5 35%, #F1EADF 100%);-webkit-font-smoothing:antialiased}
+    img{display:block;max-width:100%} button,input,textarea,select{font:inherit;color:inherit} :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .shell{width:min(var(--maxw),calc(100% - 2*var(--gutter)));margin-inline:auto}
+    .topbar{position:sticky;top:0;z-index:40;background:rgba(244,239,229,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+    .topbar__inner{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:10px 0}
+    .brand{display:flex;align-items:center;gap:.75rem}.brand__mark{width:40px;height:40px;border-radius:12px;background:var(--accent);display:grid;place-items:center;color:#fff;font-family:var(--display);font-weight:700;overflow:hidden}
+    .brand__mark img{width:26px;height:26px;filter:brightness(0) invert(1)}
+    .brand__name{font-family:var(--display);font-weight:600;font-size:1.05rem}.brand__sub{display:block;font-size:.72rem;color:var(--ink-soft)}
+    .topbar__right{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+    .status-pill{display:inline-flex;align-items:center;gap:.45rem;padding:.5rem .75rem;border:1px solid var(--line);background:#fff;border-radius:999px;font-size:.73rem;color:var(--ink-soft)}
+    .dot{width:8px;height:8px;border-radius:50%;background:#999;box-shadow:0 0 0 4px rgba(0,0,0,.05)} .dot.ok{background:var(--ok);box-shadow:0 0 0 4px var(--ok-soft)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.72rem 1rem;border-radius:12px;border:1px solid transparent;cursor:pointer;font-size:.8rem;font-weight:600;transition:.18s ease;white-space:nowrap}
+    .btn--primary{background:var(--accent);color:#fff}.btn--primary:hover{background:#b4522f}
+    .btn--ghost{background:transparent;border-color:var(--line-strong)} .btn--soft{background:var(--paper-2);border-color:var(--line)}
+    .page{padding:24px 0 40px}
+    .page-head{margin-bottom:1.1rem}.eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-size:.66rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:.45rem}
+    .eyebrow::before{content:"";width:18px;height:1px;background:currentColor}
+    h1{margin:0;font-family:var(--display);font-size:clamp(1.7rem,3.2vw,2.6rem);line-height:1.1;letter-spacing:-.03em;font-weight:500} h1 strong{font-weight:700}
+    .page-head p{margin:.5rem 0 0;color:var(--ink-soft);max-width:62ch;font-size:.92rem}
+    .workspace{display:grid;grid-template-columns:280px minmax(0,1fr);gap:1rem;align-items:start}
+    .panel{background:rgba(255,255,255,.58);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+    .sidebar{position:sticky;top:88px;display:grid;gap:1rem}.navpanel{padding:.7rem}
+    .navlabel{padding:.6rem .75rem .35rem;font-size:.63rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+    .navitem{display:flex;align-items:center;gap:.75rem;width:100%;padding:.8rem .8rem;border:0;background:transparent;border-radius:12px;cursor:pointer;text-align:left;color:var(--ink-soft)}
+    .navitem:hover{background:rgba(18,17,16,.04);color:var(--ink)} .navitem.is-active{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+    .navicon{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--paper-2);font-size:.88rem}
+    .navitem.is-active .navicon{background:var(--accent-soft);color:var(--accent)}
+    .navtitle{display:block;font-size:.86rem;font-weight:600}.navdesc{display:block;font-size:.71rem;color:var(--ink-soft)}
+    .sidebox{padding:1rem}.sidebox h3{margin:0 0 .35rem;font-family:var(--display);font-size:.95rem}.sidebox p{margin:0;font-size:.8rem;color:var(--ink-soft);line-height:1.6}
+    .main{min-width:0}.module{display:none}.module.is-active{display:block}
+    .module-head{padding:1.1rem 1.2rem;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;flex-wrap:wrap;background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0))}
+    .module-head h2{margin:0;font-family:var(--display);font-size:1.3rem;letter-spacing:-.02em}.module-head p{margin:.35rem 0 0;font-size:.85rem;color:var(--ink-soft)}
+    .module-body{padding:1.15rem}
+    .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+    .field{margin-bottom:.95rem}.field label{display:block;margin-bottom:.4rem;font-size:.78rem;font-weight:600}
+    .input,.textarea,select{width:100%;padding:.78rem .85rem;border-radius:11px;border:1px solid rgba(18,17,16,.16);background:#fff}
+    .textarea{min-height:110px;resize:vertical;line-height:1.6}.textarea.lg{min-height:220px}
+    .help{margin-top:.35rem;font-size:.72rem;color:var(--ink-soft);line-height:1.5}
+    .actions{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line)}
+    .save-state{font-size:.75rem;color:var(--ink-soft)}
+
+    /* Blog */
+    .blog-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:1rem;align-items:start}
+    .subpanel{background:#FBF9F5;border:1px solid var(--line);border-radius:16px}
+    .subpanel__head{padding:.9rem 1rem;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+    .subpanel__head h3{margin:0;font-size:.86rem;font-weight:700}.subpanel__body{padding:1rem}
+    .preview-card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 16px 30px -24px rgba(18,17,16,.35)}
+    .cover{aspect-ratio:16/9;background:#DDD5C7;overflow:hidden}.cover img{width:100%;height:100%;object-fit:cover}
+    .pbody{padding:1rem}.peye{display:inline-block;margin-bottom:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+    .ptitle{margin:0;font-family:var(--display);font-size:1.35rem;line-height:1.15;letter-spacing:-.02em}
+    .pexcerpt{margin:.55rem 0 0;font-size:.86rem;line-height:1.65;color:var(--ink-soft)}
+    .ptags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.8rem}.ptag{padding:.2rem .48rem;border-radius:999px;background:var(--paper-2);border:1px solid var(--line);font-size:.63rem;color:var(--ink-soft)}
+    .post-list{display:grid;gap:.55rem;margin-top:.5rem}.post-item{padding:.75rem;border:1px solid var(--line);border-radius:12px;background:#fff}
+    .post-item__title{font-size:.84rem;font-weight:600}.post-item__meta{margin-top:.2rem;font-size:.71rem;color:var(--ink-soft)}
+    .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem;min-height:28px}.chip{padding:.28rem .55rem;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:.69rem;font-weight:600}
+
+    /* Toolbar flutuante */
+    .editor-wrap{position:relative}
+    .float-toolbar{position:absolute;left:10px;right:10px;bottom:calc(100% + 10px);z-index:20;display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;padding:.55rem;background:rgba(252,250,245,.88);border:1px solid rgba(255,255,255,.75);border-radius:14px;box-shadow:0 20px 45px -18px rgba(18,17,16,.45);backdrop-filter:blur(16px) saturate(1.2);opacity:0;transform:translateY(8px) scale(.98);pointer-events:none;transition:.18s ease}
+    .editor-wrap.is-focused .float-toolbar,.float-toolbar:hover{opacity:1;transform:none;pointer-events:auto}
+    .tool-btn{min-width:34px;height:34px;padding:0 .55rem;border:1px solid transparent;background:transparent;color:var(--ink);border-radius:9px;cursor:pointer;font-size:.76rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+    .tool-btn:hover{background:rgba(18,17,16,.06)}
+    .tool-sep{width:1px;height:20px;background:rgba(18,17,16,.14);margin:0 .15rem}
+    .tool-label{margin-left:auto;font-size:.67rem;color:var(--ink-soft);padding:0 .35rem}
+
+    /* Expandir editor inteiro */
+    .blog-editor-wrap.is-expanded{position:fixed;inset:0;z-index:90;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);gap:1rem;align-items:start;padding:clamp(12px,2.5vw,28px);background:rgba(18,17,16,.42);backdrop-filter:blur(4px);overflow:auto;margin:0}
+    .blog-editor-wrap.is-expanded .subpanel{background:rgba(252,250,245,.97);border:1px solid rgba(255,255,255,.75);box-shadow:0 30px 80px -28px rgba(18,17,16,.55)}
+    .btn-link{background:none;border:0;color:var(--accent);font-weight:600;cursor:pointer;padding:0;font-size:.8rem}
+    .expand-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem}
+
+    /* Upload moderno */
+    .upload-box{margin-top:.65rem;padding:1rem;border:1px solid rgba(18,17,16,.12);border-radius:14px;background:linear-gradient(180deg,#fff,#FBF8F3)}
+    .upload-drop{position:relative;display:grid;grid-template-columns:88px minmax(0,1fr);gap:.9rem;align-items:center;padding:.9rem;border:1.5px dashed rgba(199,96,58,.35);border-radius:14px;background:rgba(199,96,58,.04)}
+    .upload-drop:hover{border-color:rgba(199,96,58,.7);background:rgba(199,96,58,.08)}
+    .upload-preview-thumb{width:88px;height:72px;border-radius:12px;object-fit:cover;background:#DDD5C7;border:1px solid var(--line);display:block}
+    .upload-meta strong{display:block;font-size:.82rem;color:var(--ink);margin-bottom:.2rem}.upload-meta{font-size:.72rem;color:var(--ink-soft);line-height:1.55}
+    .upload-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}
+    .btn-upload{display:inline-flex;align-items:center;gap:.4rem;padding:.6rem .8rem;border-radius:10px;border:1px solid var(--line-strong);background:#fff;font-size:.74rem;font-weight:600;cursor:pointer}
+    .btn-upload.primary{background:rgba(199,96,58,.1);color:var(--accent);border-color:rgba(199,96,58,.2)}
+    .file-input-hidden{position:absolute;inset:0;opacity:0;cursor:pointer}
+    .upload-path{margin-top:.7rem;font-size:.7rem;color:var(--ink-soft)}
+
+    /* Recolhível */
+    .collapse-toggle{display:flex;align-items:center;justify-content:space-between;gap:.75rem;width:100%;padding:0;border:0;background:none;cursor:pointer;text-align:left}
+    .chev{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;border:1px solid var(--line);background:#fff;color:var(--ink-soft);transition:transform .18s ease}
+    .is-collapsed .collapsible-body{display:none}.is-collapsed .chev{transform:rotate(-90deg)}
+    @media (max-width:980px){.workspace,.blog-grid,.grid-2{grid-template-columns:1fr}.sidebar{position:static}.blog-editor-wrap.is-expanded{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar__inner">
+      <div class="brand">
+        <span class="brand__mark"><img src="img/emotiss-logo.svg" alt="" onerror="this.style.display='none';this.parentElement.textContent='e'"></span>
+        <span><span class="brand__name">Emotiss</span><span class="brand__sub">Editor de conteúdo</span></span>
+      </div>
+      <div class="topbar__right">
+        <span class="status-pill"><span class="dot" id="statusDot"></span><span id="statusConectado">Conectando...</span></span>
+        <a class="btn btn--ghost" href="index.html" target="_blank">Ver site</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="shell">
+      <div class="page-head">
+        <div class="eyebrow">Painel administrativo</div>
+        <h1>Conteúdo do site, <strong>sem complicação.</strong></h1>
+        <p>Edite textos, perguntas frequentes e posts do blog. As alterações são salvas no Firebase.</p>
+      </div>
+
+      <div class="workspace">
+        <aside class="sidebar">
+          <div class="panel navpanel">
+            <div class="navlabel">Módulos</div>
+            <button class="navitem is-active" data-module="modulo-textos" type="button"><span class="navicon">T</span><span><span class="navtitle">Textos</span><span class="navdesc">Páginas e seções</span></span></button>
+            <button class="navitem" data-module="modulo-faq" type="button"><span class="navicon">?</span><span><span class="navtitle">FAQ</span><span class="navdesc">Perguntas e respostas</span></span></button>
+            <button class="navitem" data-module="modulo-blog" type="button"><span class="navicon">✎</span><span><span class="navtitle">Blog</span><span class="navdesc">Posts e publicações</span></span></button>
+            <button class="navitem" data-module="modulo-imagens" type="button"><span class="navicon">🖼</span><span><span class="navtitle">Imagens</span><span class="navdesc">Galeria do site</span></span></button>
+          </div>
+          <div class="panel sidebox">
+            <h3>Dica</h3>
+            <p>No blog, use <strong>Ampliar editor</strong> para editar com conforto. A barra de ferramentas aparece ao clicar no conteúdo e desfaz ao clicar de novo.</p>
+          </div>
+        </aside>
+
+        <section class="panel main">
+          <!-- TEXTOS -->
+          <div class="module is-active" id="modulo-textos">
+            <div class="module-head"><div><h2>Textos do site</h2><p>Campos principais que alimentam a página inicial.</p></div></div>
+            <div class="module-body">
+              <div class="grid-2">
+                <div class="field"><label for="txt-heroTitle">Hero — título</label><input class="input" id="txt-heroTitle" type="text" placeholder="Boas vindas"></div>
+                <div class="field"><label for="txt-heroHighlight">Hero — destaque</label><input class="input" id="txt-heroHighlight" type="text" placeholder="à Emotiss."></div>
+              </div>
+              <div class="field"><label for="txt-heroSub">Hero — subtítulo</label><textarea class="textarea" id="txt-heroSub"></textarea></div>
+              <div class="field"><label for="txt-sobreTitle">Sobre — título</label><input class="input" id="txt-sobreTitle" type="text"></div>
+              <div class="field"><label for="txt-sobreP1">Sobre — parágrafo 1</label><textarea class="textarea" id="txt-sobreP1"></textarea></div>
+              <div class="field"><label for="txt-sobreP2">Sobre — parágrafo 2</label><textarea class="textarea" id="txt-sobreP2"></textarea></div>
+              <div class="field"><label for="txt-sobreStatement">Frase de destaque</label><input class="input" id="txt-sobreStatement" type="text"></div>
+              <div class="grid-2">
+                <div class="field"><label for="txt-contatoWhats">WhatsApp</label><input class="input" id="txt-contatoWhats" type="text" placeholder="(31) 98837-4248"></div>
+                <div class="field"><label for="txt-contatoEmail">E-mail</label><input class="input" id="txt-contatoEmail" type="text" placeholder="contato@emotiss.com.br"></div>
+              </div>
+              <div class="grid-2">
+                <div class="field"><label for="txt-contatoEndereco">Endereço</label><input class="input" id="txt-contatoEndereco" type="text" placeholder="Belo Horizonte — MG"></div>
+                <div class="field"><label for="txt-blogWalletCount">Contador do blog</label><input class="input" id="txt-blogWalletCount" type="text" placeholder="1 publicação"></div>
+              </div>
+              <div class="actions"><button class="btn btn--primary" id="btn-salvar-textos" type="button">Publicar textos no site</button><span class="save-state" id="saveStateTextos"></span></div>
+            </div>
+          </div>
+
+          <!-- FAQ -->
+          <div class="module" id="modulo-faq">
+            <div class="module-head"><div><h2>FAQ / Wiki</h2><p>Cadastre perguntas e respostas por categoria.</p></div></div>
+            <div class="module-body">
+              <div class="grid-2">
+                <div class="field"><label for="sel-faq-cat">Categoria</label>
+                  <select id="sel-faq-cat"><option value="psicoterapia">Psicoterapia</option><option value="psicologia">Psicologia</option><option value="neuropsicologia">Neuropsicologia</option><option value="saude-mental">Saúde Mental</option></select>
+                </div>
+                <div class="field"><label for="txt-faq-q">Pergunta</label><input class="input" id="txt-faq-q" type="text" placeholder="O que é Psicoterapia?"></div>
+              </div>
+              <div class="field"><label for="txt-faq-a">Resposta</label><textarea class="textarea" id="txt-faq-a" rows="4" placeholder="Resposta completa..."></textarea></div>
+              <div class="actions"><button class="btn btn--primary" id="btn-salvar-faq" type="button">Publicar FAQ no site</button><span class="save-state" id="saveStateFaq"></span></div>
+              <div style="margin-top:1rem">
+                <button class="btn btn--ghost" id="btn-excluir-faq" style="display:none">Excluir FAQ</button>
+                <button class="btn btn--ghost" id="btn-editar-faq" style="display:none">Editar FAQ</button>
+              </div>
+              <div class="subpanel" style="margin-top:1rem"><div class="subpanel__head"><h3>FAQs salvas</h3></div><div class="subpanel__body" id="preview-faq"></div></div>
+            </div>
+          </div>
+
+          <!-- BLOG -->
+          <div class="module" id="modulo-blog">
+            <div class="module-head">
+              <div><h2>Editor do blog</h2><p>Crie posts no formato de card que aparece na home e no blog do site.</p></div>
+              <button type="button" class="btn-link" id="btnExpandBlog">Ampliar editor</button>
+            </div>
+            <div class="module-body">
+              <div class="blog-grid blog-editor-wrap" id="blogEditor">
+                <div class="subpanel">
+                  <div class="subpanel__head"><h3>Conteúdo do post</h3></div>
+                  <div class="subpanel__body">
+                    <div class="field"><label for="txt-blog-title">Título do post</label><input class="input" id="txt-blog-title" type="text" placeholder="Ex.: Boas vindas à Emotiss."></div>
+                    <div class="field"><label for="txt-blog-excerpt">Resumo (excerpt)</label><textarea class="textarea" id="txt-blog-excerpt" rows="3" placeholder="Um resumo curto que convida a leitura..."></textarea><div class="help">Aparece no card. Ideal: 1 a 2 frases.</div></div>
+                    <div class="grid-2">
+                      <div class="field">
+                        <label for="txt-blog-img">Imagem de capa</label>
+                        <input class="input" id="txt-blog-img" type="text" placeholder="img/espaco-luz.jpg" value="img/espaco-luz.jpg">
+                        <div class="upload-box">
+                          <div class="upload-drop" id="uploadDrop">
+                            <img class="upload-preview-thumb" id="uploadPreview" src="img/espaco-luz.jpg" alt="" onerror="this.style.display='none'">
+                            <div class="upload-meta">
+                              <strong>Arraste uma imagem ou clique para enviar</strong>
+                              <span id="uploadMeta">JPG/PNG/WebP. Local: <code>img/uploads/</code>. Upload direto: requer Firebase Storage.</span>
+                              <div class="upload-actions"><span class="btn-upload primary">Escolher imagem</span><button type="button" class="btn-upload" id="btnClearImage">Remover</button></div>
+                            </div>
+                            <input class="file-input-hidden" id="postImageFile" type="file" accept="image/*">
+                          </div>
+                          <div class="upload-path">Caminho: <code id="uploadPathValue">img/espaco-luz.jpg</code></div>
+                        </div>
+                      </div>
+                      <div class="field"><label for="txt-blog-status">Status</label>
+                        <select id="txt-blog-status"><option value="published" selected>Publicado</option><option value="draft">Rascunho</option><option value="archived">Arquivado</option></select>
+                      </div>
+                    </div>
+                    <div class="field"><label for="txt-blog-tags">Tags (separadas por vírgula)</label><input class="input" id="txt-blog-tags" type="text" placeholder="psicoterapia, acolhimento"><div class="chips" id="blog-tag-chips"></div></div>
+                    <div class="field">
+                      <label for="txt-blog-content">Conteúdo <span style="font-weight:400;color:var(--ink-soft)">(barra flutuante)</span></label>
+                      <div class="editor-wrap" id="editorWrap">
+                        <div class="float-toolbar" id="floatToolbar" aria-label="Ferramentas de formatação">
+                          <button type="button" class="tool-btn" data-cmd="bold" title="Negrito"><strong>B</strong></button>
+                          <button type="button" class="tool-btn" data-cmd="italic" title="Itálico"><em>I</em></button>
+                          <button type="button" class="tool-btn" data-cmd="underline" title="Sublinhado"><span style="text-decoration:underline">U</span></button>
+                          <button type="button" class="tool-btn" data-cmd="strike" title="Riscado"><span style="text-decoration:line-through">S</span></button>
+                          <span class="tool-sep"></span>
+                          <button type="button" class="tool-btn" data-cmd="h2" title="Subtítulo">H2</button>
+                          <button type="button" class="tool-btn" data-cmd="h3" title="Subtítulo menor">H3</button>
+                          <span class="tool-sep"></span>
+                          <button type="button" class="tool-btn" data-cmd="ul" title="Lista">•</button>
+                          <button type="button" class="tool-btn" data-cmd="ol" title="Lista numerada">1.</button>
+                          <button type="button" class="tool-btn" data-cmd="quote" title="Citação">“”</button>
+                          <button type="button" class="tool-btn" data-cmd="link" title="Link">Link</button>
+                          <button type="button" class="tool-btn" data-cmd="hr" title="Linha">—</button>
+                          <button type="button" class="tool-btn" data-cmd="clear" title="Limpar formatação">Tx</button>
+                          <span class="tool-label">clique de novo para desfazer</span>
+                        </div>
+                        <textarea class="textarea lg has-toolbar" id="txt-blog-content" rows="9" placeholder="Escreva o conteúdo completo do post aqui..."></textarea>
+                      </div>
+                      <div class="help">Selecione um trecho e use a barra flutuante. Clique novamente no botão para desfazer.</div>
+                    </div>
+                    <div class="actions">
+                      <button class="btn btn--primary" id="btn-salvar-blog" type="button">Publicar post no site</button>
+                      <button class="btn btn--ghost" id="btn-limpar-blog" type="button">Limpar</button>
+                      <span class="save-state" id="saveStateBlog"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:grid;gap:1rem">
+                  <div class="subpanel">
+                    <div class="subpanel__head"><h3>Prévia do card</h3></div>
+                    <div class="subpanel__body">
+                      <article class="preview-card">
+                        <div class="cover"><img id="blog-preview-img" src="img/espaco-luz.jpg" alt="" onerror="this.style.display='none'"></div>
+                        <div class="pbody">
+                          <span class="peye">Blog Emotiss</span>
+                          <h3 class="ptitle" id="blog-preview-title">Título do post</h3>
+                          <p class="pexcerpt" id="blog-preview-excerpt">O resumo do post vai aparecer aqui.</p>
+                          <div class="ptags" id="blog-preview-tags"></div>
+                        </div>
+                      </article>
+                    </div>
+                  </div>
+                  <div class="subpanel" id="postsPanel">
+                    <div class="subpanel__head">
+                      <button class="collapse-toggle" id="postsToggle" type="button" aria-expanded="true" aria-controls="postsBody">
+                        <h3 style="margin:0">Posts salvos</h3><span class="chev" aria-hidden="true">▾</span>
+                      </button>
+                    </div>
+                    <div class="subpanel__body collapsible-body" id="postsBody">
+                      <p class="help" id="blog-posts-status">Os posts salvos no Firebase aparecerão aqui.</p>
+                      <div class="post-list" id="blog-posts-list"></div>
+                      <div style="margin-top:.75rem;display:flex;gap:.5rem;flex-wrap:wrap">
+                        <button type="button" class="btn btn--ghost" id="btn-recarregar-posts" style="padding:.55rem .8rem;font-size:.74rem">Recarregar lista</button>
+                        <button type="button" class="btn btn--ghost" id="btn-excluir-todos-posts" style="padding:.55rem .8rem;font-size:.74rem;color:#A33;border-color:rgba(163,51,51,.3)">Excluir todos</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-storage-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCKeV_r47AlP2IMAZ760c9aLn0bSQBhypg",
+      authDomain: "central-emotiss.firebaseapp.com",
+      projectId: "central-emotiss",
+      storageBucket: "central-emotiss.firebasestorage.app",
+      messagingSenderId: "960084497036",
+      appId: "1:960084497036:web:3222ff23ff842823ace1a9"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // Navegação
+    const navItems = document.querySelectorAll('.navitem[data-module]');
+    const modules = document.querySelectorAll('.module');
+    function showModule(id){
+      modules.forEach(m=>m.classList.toggle('is-active', m.id===id));
+      navItems.forEach(b=>b.classList.toggle('is-active', b.dataset.module===id));
+      if(id==='modulo-blog'){ updateBlogPreview(); carregarPostsBlog(); }
+    }
+    navItems.forEach(btn=>btn.addEventListener('click', ()=>{ showModule(btn.dataset.module); location.hash = btn.dataset.module.replace('modulo-',''); }));
+    const initial = (location.hash||'').replace('#','');
+    if(initial==='blog') showModule('modulo-blog'); else if(initial==='faq') showModule('modulo-faq'); else showModule('modulo-textos');
+
+    // Status conexão
+    const statusEl = document.getElementById('statusConectado');
+    const statusDot = document.getElementById('statusDot');
+    firebase.auth().signInAnonymously().then(()=>{
+      statusEl.textContent='Conectado (anônimo)'; statusDot.classList.add('ok');
+      carregarTodosDados();
+    }).catch((error)=>{
+      console.error('Erro Firebase:', error);
+      statusEl.textContent='Modo local (sem conexão)'; statusDot.classList.remove('ok');
+    });
+
+    async function carregarTodosDados(){ await carregarTextosFirebase(); await carregarFaqsFirebase(); }
+    async function carregarTextosFirebase(){
+      try{
+        const doc = await db.collection('emotiss_texts').doc('emotiss').get();
+        if(doc.exists){
+          const d = doc.data()||{};
+          const set = (id,val)=>{ const el=document.getElementById(id); if(el) el.value = val ?? ''; };
+          set('txt-heroTitle',d.heroTitle); set('txt-heroHighlight',d.heroHighlight); set('txt-heroSub',d.heroSub);
+          set('txt-sobreTitle',d.sobreTitle); set('txt-sobreP1',d.sobreP1); set('txt-sobreP2',d.sobreP2); set('txt-sobreStatement',d.sobreStatement);
+          set('txt-contatoWhats',d.contatoWhats); set('txt-contatoEmail',d.contatoEmail); set('txt-contatoEndereco',d.contatoEndereco); set('txt-blogWalletCount',d.blogWalletCount);
+        }
+      }catch(e){ console.warn('Erro ao carregar textos:', e); }
+    }
+    async function salvarTextosFirebase(){
+      const dados = {
+        heroTitle: txt('txt-heroTitle'), heroHighlight: txt('txt-heroHighlight'), heroSub: txt('txt-heroSub'),
+        sobreTitle: txt('txt-sobreTitle'), sobreP1: txt('txt-sobreP1'), sobreP2: txt('txt-sobreP2'), sobreStatement: txt('txt-sobreStatement'),
+        contatoWhats: txt('txt-contatoWhats'), contatoEmail: txt('txt-contatoEmail'), contatoEndereco: txt('txt-contatoEndereco'), blogWalletCount: txt('txt-blogWalletCount')
+      };
+      await db.collection('emotiss_texts').doc('emotiss').set(dados,{merge:true});
+      const s=document.getElementById('saveStateTextos'); s.textContent='Textos salvos.'; setTimeout(()=>s.textContent='',2500);
+    }
+    function txt(id){ return (document.getElementById(id)?.value||'').trim(); }
+    function setStatus(id, msg, ok){
+      const el=document.getElementById(id); if(!el) return;
+      el.textContent = msg;
+      el.style.color = ok ? '#5E8C5A' : '#A33';
+      if(ok) setTimeout(()=>{ if(el.textContent===msg) el.textContent=''; }, 4000);
+    }
+    document.getElementById('btn-salvar-textos').addEventListener('click', async ()=>{
+      const btn=document.getElementById('btn-salvar-textos'); const old=btn.textContent;
+      btn.disabled=true; btn.textContent='Publicando...'; setStatus('saveStateTextos','Publicando textos...', true);
+      try{ await salvarTextosFirebase(); setStatus('saveStateTextos','✅ Textos publicados no site ('+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+')', true); }
+      catch(e){ console.error(e); setStatus('saveStateTextos','❌ Erro ao publicar: '+e.message, false); alert('Erro ao salvar textos: '+e.message); }
+      finally{ btn.disabled=false; btn.textContent=old; }
+    });
+
+    // FAQ
+    async function carregarFaqsFirebase(){
+      try{
+        const snap = await db.collection('emotiss_faq').get();
+        const wrap = document.getElementById('preview-faq'); wrap.innerHTML='';
+        if(snap.empty){ wrap.innerHTML='<p class="help">Nenhum FAQ salvo ainda.</p>'; return; }
+        snap.forEach(doc=>{ const d=doc.data()||{}; const item=document.createElement('div'); item.className='post-item'; item.innerHTML = `<div class="post-item__title"></div><div class="post-item__meta"></div><button class="btn btn--ghost btn-excluir-faq-item" data-id="${doc.id}" style="position:absolute;right:8px;top:8px;font-size:.6rem;">Excluir</button>`; item.querySelector('.post-item__title').textContent=d.q||'(Sem pergunta)'; item.querySelector('.post-item__meta').textContent=(d.cat||'faq') + ' - ' + (d.a||'').slice(0,90); wrap.appendChild(item); });
+        // Atachar eventos de excluir depois de criar os itens
+        document.querySelectorAll('.btn-excluir-faq-item').forEach(btn=>{
+          btn.addEventListener('click', ()=>{
+            const id = btn.getAttribute('data-id');
+            if(!confirm('Excluir este FAQ?')) return;
+            db.collection('emotiss_faq').doc(id).delete()
+              .then(()=>{ carregarFaqsFirebase(); alert('FAQ excluído.'); })
+              .catch(e=>{ console.error(e); alert('Erro ao excluir.'); });
+          });
+        });
+      }catch(e){ console.warn('Erro FAQs:', e); }
+    }
+    document.getElementById('btn-salvar-faq').addEventListener('click', async ()=>{
+      const cat=document.getElementById('sel-faq-cat').value; const q=txt('txt-faq-q'); const a=txt('txt-faq-a');
+      if(!q||!a){ setStatus('saveStateFaq','Preencha pergunta e resposta.', false); return; }
+      const id=q.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'faq';
+      const btn=document.getElementById('btn-salvar-faq'); const old=btn.textContent;
+      btn.disabled=true; btn.textContent='Publicando...'; setStatus('saveStateFaq','Publicando FAQ...', true);
+      try{
+        await db.collection('emotiss_faq').doc(id).set({cat,q,a},{merge:true});
+        document.getElementById('txt-faq-q').value=''; document.getElementById('txt-faq-a').value='';
+        await carregarFaqsFirebase();
+        setStatus('saveStateFaq','✅ FAQ publicado no site ('+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+')', true);
+      }
+      catch(e){ console.error(e); setStatus('saveStateFaq','❌ Erro ao publicar: '+e.message, false); }
+      finally{ btn.disabled=false; btn.textContent=old; }
+    });
+
+    // FAQ edit/delete state
+    const faqState = { editingId: null, open: false };
+    
+    // Abrir modo de edição (ou novo FAQ se nenhum ID selecionado)
+    document.getElementById('btn-editar-faq').addEventListener('click', ()=>{
+      faqState.open = true;
+      if(faqState.editingId){
+        // Carregar dados do FAQ sendo editado
+        const docRef = db.collection('emotiss_faq').doc(faqState.editingId);
+        docRef.get().then(doc=>{
+          if(!doc.exists) return;
+          const d = doc.data()||{};
+          document.getElementById('sel-faq-cat').value = d.cat || 'psicoterapia';
+          document.getElementById('txt-faq-q').value = d.q || '';
+          document.getElementById('txt-faq-a').value = d.a || '';
+        });
+      }else{
+        // Formulário em branco para novo FAQ
+        document.getElementById('sel-faq-cat').value = 'psicoterapia';
+        document.getElementById('txt-faq-q').value = '';
+        document.getElementById('txt-faq-a').value = '';
+      }
+      // Mostrar botões de confirmação
+      document.getElementById('btn-editar-faq').textContent = 'Salvar alterações';
+      document.getElementById('btn-editar-faq').style.display = 'inline-block';
+      document.getElementById('btn-excluir-faq').style.display = 'inline-block';
+      document.getElementById('btn-salvar-faq').style.display = 'inline-block';
+    });
+    
+    // Excluir FAQ pelo estado atual
+    document.getElementById('btn-excluir-faq').addEventListener('click', ()=>{
+      if(!faqState.editingId) return;
+      if(!confirm('Excluir este FAQ?')) return;
+      db.collection('emotiss_faq').doc(faqState.editingId).delete()
+        .then(()=>{ carregarFaqsFirebase(); alert('FAQ excluído.'); })
+        .catch(e=>{ console.error(e); alert('Erro ao excluir.'); });
+      // Resetar estado após excluir
+      resetFaqEditState();
+    });
+    
+    // Função para resetar o estado de edição
+    function resetFaqEditState(){
+      faqState.editingId = null;
+      faqState.open = false;
+      document.getElementById('btn-editar-faq').textContent = 'Editar FAQ';
+      document.getElementById('btn-editar-faq').style.display = 'none';
+      document.getElementById('btn-excluir-faq').style.display = 'none';
+      document.getElementById('btn-salvar-faq').style.display = 'none';
+    }
+    
+    // Salvar FAQ (novo ou existente)
+    document.getElementById('btn-salvar-faq').addEventListener('click', async ()=>{
+      const cat=document.getElementById('sel-faq-cat').value; const q=txt('txt-faq-q'); const a=txt('txt-faq-a');
+      if(!q||!a){ setStatus('saveStateFaq','Preencha pergunta e resposta.', false); return; }
+      const btn=document.getElementById('btn-salvar-faq'); const old=btn.textContent;
+      btn.disabled=true; btn.textContent='Publicando...'; setStatus('saveStateFaq','Publicando...', true);
+      try{
+        if(faqState.editingId){
+          // Atualizar FAQ existente
+          await db.collection('emotiss_faq').doc(faqState.editingId).set({cat,q,a},{merge:true});
+          setStatus('saveStateFaq','✅ FAQ atualizado.', true);
+        }else{
+          // Salvar novo FAQ
+          const id=q.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'faq';
+          await db.collection('emotiss_faq').doc(id).set({cat,q,a},{merge:true});
+          setStatus('saveStateFaq','✅ FAQ publicado.', true);
+        }
+        carregarFaqsFirebase();
+        // Resetar estado de edição
+        resetFaqEditState();
+      }catch(e){ console.error(e); setStatus('saveStateFaq','❌ Erro ao salvar: '+e.message, false); }
+      finally{ btn.disabled=false; btn.textContent=old; }
+    });
+
+    // Blog preview
+    function getBlogTags(){ return (document.getElementById('txt-blog-tags').value||'').split(',').map(t=>t.trim()).filter(Boolean); }
+    function updateBlogPreview(){
+      document.getElementById('blog-preview-title').textContent = txt('txt-blog-title') || 'Título do post';
+      document.getElementById('blog-preview-excerpt').textContent = txt('txt-blog-excerpt') || 'O resumo do post vai aparecer aqui.';
+      const img = txt('txt-blog-img') || 'img/espaco-luz.jpg';
+      const pimg = document.getElementById('blog-preview-img'); pimg.src = img; pimg.style.display='block';
+      const tagsWrap = document.getElementById('blog-preview-tags'); const chipsWrap = document.getElementById('blog-tag-chips');
+      tagsWrap.innerHTML=''; chipsWrap.innerHTML='';
+      getBlogTags().forEach(tag=>{ const t=document.createElement('span'); t.className='ptag'; t.textContent=tag; tagsWrap.appendChild(t); const c=document.createElement('span'); c.className='chip'; c.textContent=tag; chipsWrap.appendChild(c); });
+      document.getElementById('uploadPathValue').textContent = img || '—';
+    }
+    ['txt-blog-title','txt-blog-excerpt','txt-blog-img','txt-blog-tags','txt-blog-content','txt-blog-status'].forEach(id=>{ const el=document.getElementById(id); if(el){ el.addEventListener('input',updateBlogPreview); el.addEventListener('change',updateBlogPreview);} });
+    document.getElementById('btn-limpar-blog').addEventListener('click', ()=>{
+      ['txt-blog-title','txt-blog-excerpt','txt-blog-tags','txt-blog-content'].forEach(id=>document.getElementById(id).value='');
+      document.getElementById('txt-blog-img').value='img/espaco-luz.jpg';
+      const uploadPreview = document.getElementById('uploadPreview');
+      const uploadMeta = document.getElementById('uploadMeta');
+      const uploadPathValue = document.getElementById('uploadPathValue');
+      if(uploadPreview){ uploadPreview.removeAttribute('src'); uploadPreview.style.display='none'; }
+      if(uploadMeta){ uploadMeta.innerHTML='JPG/PNG/WebP. Local: <code>img/uploads/</code>. Upload direto: requer Firebase Storage.'; }
+      if(uploadPathValue){ uploadPathValue.textContent='img/espaco-luz.jpg'; }
+      updateBlogPreview();
+    });
+
+    async function carregarPostsBlog(){
+      const list=document.getElementById('blog-posts-list'); const status=document.getElementById('blog-posts-status');
+      status.textContent='Carregando posts...'; list.innerHTML='';
+      try{
+        const snap = await db.collection('emotiss_blog').orderBy('createdAt','desc').limit(20).get();
+        if(snap.empty){ status.textContent='Nenhum post salvo no Firebase.'; return; }
+        status.textContent = snap.size + ' post(s) no Firebase.';
+        snap.forEach(doc=>{
+          const p=doc.data()||{};
+          const item=document.createElement('div'); item.className='post-item';
+          item.style.display='flex'; item.style.justifyContent='space-between'; item.style.gap='.75rem'; item.style.alignItems='flex-start';
+          const left=document.createElement('div'); left.style.minWidth='0';
+          const t=document.createElement('div'); t.className='post-item__title'; t.textContent=p.title||'(Sem título)';
+          const m=document.createElement('div'); m.className='post-item__meta'; m.textContent=(p.status||'published') + (p.tags&&p.tags.length?' · '+p.tags.join(', '):'');
+          left.appendChild(t); left.appendChild(m);
+          const btn=document.createElement('button');
+          btn.type='button'; btn.textContent='Excluir';
+          btn.style.border='1px solid rgba(18,17,16,.2)'; btn.style.background='#fff'; btn.style.color='#A33'; btn.style.borderRadius='8px'; btn.style.padding='.35rem .6rem'; btn.style.fontSize='.72rem'; btn.style.cursor='pointer'; btn.style.flex='0 0 auto';
+          btn.addEventListener('click', ()=> excluirPostBlog(doc.id, p.title||'(Sem título)'));
+          item.appendChild(left); item.appendChild(btn);
+          list.appendChild(item);
+        });
+      }catch(e){ console.warn(e); status.textContent='Não foi possível carregar os posts. (verifique conexão/regras)'; }
+    }
+
+    async function excluirPostBlog(id, titulo){
+      if(!confirm('Excluir o post "' + titulo + '" do Firebase?\n\nEssa ação remove o post da base.')) return;
+      try{
+        await db.collection('emotiss_blog').doc(id).delete();
+        await carregarPostsBlog();
+        alert('Post excluído.');
+      }catch(e){
+        console.error(e);
+        alert('Erro ao excluir: ' + e.message);
+      }
+    }
+
+    document.getElementById('btn-salvar-blog').addEventListener('click', async ()=>{
+      const title=txt('txt-blog-title'), excerpt=txt('txt-blog-excerpt');
+      if(!title||!excerpt){ setStatus('saveStateBlog','Preencha título e resumo.', false); return; }
+      const dado={ title, excerpt, content:txt('txt-blog-content'), featuredImage:txt('txt-blog-img')||'img/espaco-luz.jpg', tags:getBlogTags(), status:document.getElementById('txt-blog-status').value, createdAt:new Date().toISOString() };
+      const btn=document.getElementById('btn-salvar-blog'); const old=btn.textContent;
+      btn.disabled=true; btn.textContent='Publicando...'; setStatus('saveStateBlog','Publicando post...', true);
+      try{
+        await db.collection('emotiss_blog').add(dado);
+        setStatus('saveStateBlog','✅ Post publicado no site ('+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+')', true);
+        document.getElementById('btn-limpar-blog').click();
+        carregarPostsBlog();
+      }
+      catch(e){ console.error(e); setStatus('saveStateBlog','❌ Erro ao publicar: '+e.message, false); }
+      finally{ btn.disabled=false; btn.textContent=old; }
+    });
+
+    // Barra flutuante (toggle/desfazer)
+    const editorWrap=document.getElementById('editorWrap'); const toolbar=document.getElementById('floatToolbar'); const contentArea=document.getElementById('txt-blog-content');
+    contentArea.addEventListener('focus',()=>editorWrap.classList.add('is-focused'));
+    contentArea.addEventListener('click',()=>editorWrap.classList.add('is-focused'));
+    contentArea.addEventListener('blur',(e)=>{ if(e && toolbar.contains(e.relatedTarget)) return; editorWrap.classList.remove('is-focused'); });
+    toolbar.addEventListener('mousedown',(e)=>e.preventDefault());
+    function toggleWrap(before,after,placeholder){ const start=contentArea.selectionStart,end=contentArea.selectionEnd,v=contentArea.value,sel=v.slice(start,end); const has=start>=before.length && v.slice(end,end+after.length)===after && v.slice(start-before.length,start)===before; if(has){ contentArea.value=v.slice(0,start-before.length)+sel+v.slice(end+after.length); contentArea.focus(); contentArea.setSelectionRange(start-before.length,end-before.length);} else { const inner=sel||placeholder; contentArea.value=v.slice(0,start)+before+inner+after+v.slice(end); contentArea.focus(); contentArea.setSelectionRange(start+before.length,start+before.length+inner.length);} updateBlogPreview(); }
+    function toggleLinePrefix(prefix){ const start=contentArea.selectionStart,end=contentArea.selectionEnd,v=contentArea.value,lineStart=v.lastIndexOf('\n',start-1)+1,lineEndIdx=v.indexOf('\n',end),blockEnd=lineEndIdx===-1?v.length:lineEndIdx,lines=v.slice(lineStart,blockEnd).split('\n'); const allHave=lines.every(l=>l.startsWith(prefix)||l.trim()===''); const replaced=lines.map(l=>{ if(allHave) return l.startsWith(prefix)?l.slice(prefix.length):l; const clean=l.replace(/^(\#{1,3}\s+|>\s+|-\s+|\d+\.\s+)/,''); return clean?prefix+clean:prefix.trim(); }).join('\n'); contentArea.value=v.slice(0,lineStart)+replaced+v.slice(blockEnd); contentArea.focus(); contentArea.setSelectionRange(lineStart,lineStart+replaced.length); updateBlogPreview(); }
+    toolbar.querySelectorAll('[data-cmd]').forEach(btn=>btn.addEventListener('click',()=>{ const cmd=btn.dataset.cmd; if(cmd==='bold') toggleWrap('**','**','texto em negrito'); if(cmd==='italic') toggleWrap('*','*','texto em itálico'); if(cmd==='underline') toggleWrap('<u>','</u>','texto sublinhado'); if(cmd==='strike') toggleWrap('~~','~~','texto riscado'); if(cmd==='h2') toggleLinePrefix('## '); if(cmd==='h3') toggleLinePrefix('### '); if(cmd==='ul') toggleLinePrefix('- '); if(cmd==='ol') toggleLinePrefix('1. '); if(cmd==='quote') toggleLinePrefix('> '); if(cmd==='link') toggleWrap('[','](https://)','texto do link'); if(cmd==='hr'){ const s=contentArea.selectionStart,e=contentArea.selectionEnd,v=contentArea.value,ins='\n\n---\n\n'; contentArea.value=v.slice(0,s)+ins+v.slice(e); contentArea.focus(); contentArea.setSelectionRange(s+ins.length,s+ins.length); updateBlogPreview(); } if(cmd==='clear'){ const s=contentArea.selectionStart,e=contentArea.selectionEnd,v=contentArea.value,sel=v.slice(s,e); if(sel){ const cleaned=sel.replace(/\*\*|__|\*|~~|`/g,'').replace(/^(\#{1,3}\s+|>\s+|-\s+|\d+\.\s+)/gm,'').replace(/\[(.*?)\]\((.*?)\)/g,'$1'); contentArea.value=v.slice(0,s)+cleaned+v.slice(e); contentArea.focus(); contentArea.setSelectionRange(s,s+cleaned.length); updateBlogPreview(); } } }));
+
+    // Expandir editor inteiro
+    const blogEditor=document.getElementById('blogEditor'); const btnExpandBlog=document.getElementById('btnExpandBlog');
+    function closeExpand(){ blogEditor.classList.remove('is-expanded'); btnExpandBlog.textContent='Ampliar editor'; }
+    function openExpand(){ blogEditor.classList.add('is-expanded'); btnExpandBlog.textContent='Reduzir editor'; contentArea.focus(); }
+    btnExpandBlog.addEventListener('click', ()=> blogEditor.classList.contains('is-expanded') ? closeExpand() : openExpand());
+    blogEditor.addEventListener('click',(e)=>{ if(e.target===blogEditor) closeExpand(); });
+    document.addEventListener('keydown',(e)=>{ if(e.key==='Escape') closeExpand(); });
+
+    // Upload moderno (Firebase Storage)
+    const imageFile=document.getElementById('postImageFile'); const uploadPreview=document.getElementById('uploadPreview'); const uploadMeta=document.getElementById('uploadMeta'); const uploadPathValue=document.getElementById('uploadPathValue'); const uploadDrop=document.getElementById('uploadDrop'); const imageInput=document.getElementById('txt-blog-img');
+    function setImagePath(path){ imageInput.value=path; uploadPathValue.textContent=path||'—'; updateBlogPreview(); }
+    async function uploadImageToStorage(file){
+      if(!file) return;
+      if(!file.type.startsWith('image/')){ setStatus('saveStateBlog','Selecione um arquivo de imagem.', false); return; }
+      if(file.size > 6 * 1024 * 1024){ setStatus('saveStateBlog','Imagem muito grande (máx. 6MB).', false); return; }
+      const localUrl = URL.createObjectURL(file);
+      uploadPreview.src = localUrl; uploadPreview.style.display='block';
+      uploadMeta.innerHTML = '<strong>Enviando imagem...</strong><br>' + file.name;
+      try{
+        if(!firebase.storage) throw new Error('Firebase Storage não carregado.');
+        const storage = firebase.storage();
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,'-').toLowerCase();
+        const path = 'blog/' + Date.now() + '-' + safeName;
+        const ref = storage.ref().child(path);
+        await ref.put(file, { contentType: file.type });
+        const url = await ref.getDownloadURL();
+        setImagePath(url);
+        uploadMeta.innerHTML = '<strong>Imagem enviada ✅</strong><br><span style="word-break:break-all">'+file.name+'</span>';
+        setStatus('saveStateBlog','Imagem enviada com sucesso.', true);
+      }catch(err){
+        console.error('Upload erro:', err);
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,'-').toLowerCase();
+        const suggested = 'img/uploads/' + safeName;
+        setImagePath(suggested);
+        uploadMeta.innerHTML = '<strong>Upload automático indisponível (Storage sem Blaze).</strong><br>Use o caminho do GitHub: <code>'+suggested+'</code><br><span class="help">1) Copie a imagem para <code>site-emotiss/img/uploads/</code><br>2) Me peça para enviar ao GitHub<br>3) Publique o post com esse caminho.</span>';
+        setStatus('saveStateBlog','Use imagem por caminho/URL (Storage não ativo).', false);
+      }
+    }
+    imageFile.addEventListener('change', ()=>{ const file=imageFile.files&&imageFile.files[0]; if(file) uploadImageToStorage(file); });
+    ['dragenter','dragover'].forEach(evt=>uploadDrop.addEventListener(evt,(e)=>{e.preventDefault();uploadDrop.style.borderColor='rgba(199,96,58,.7)';}));
+    ['dragleave','drop'].forEach(evt=>uploadDrop.addEventListener(evt,(e)=>{e.preventDefault();uploadDrop.style.borderColor='';}));
+    uploadDrop.addEventListener('drop',(e)=>{ const f=e.dataTransfer.files&&e.dataTransfer.files[0]; if(f){ imageFile.files=e.dataTransfer.files; uploadImageToStorage(f); } });
+    document.getElementById('btnClearImage').addEventListener('click',(e)=>{ e.preventDefault(); e.stopPropagation(); imageFile.value=''; uploadPreview.removeAttribute('src'); uploadPreview.style.display='none'; setImagePath(''); uploadMeta.innerHTML='JPG/PNG/WebP. Upload direto: requer Firebase Storage ativo.'; });
+
+    // Posts recolhível
+    const postsToggle=document.getElementById('postsToggle'); const postsPanel=document.getElementById('postsPanel');
+    postsToggle.addEventListener('click',()=>{ const collapsed=postsPanel.classList.toggle('is-collapsed'); postsToggle.setAttribute('aria-expanded', String(!collapsed)); });
+
+    document.getElementById('btn-recarregar-posts').addEventListener('click', carregarPostsBlog);
+    document.getElementById('btn-excluir-todos-posts').addEventListener('click', async ()=>{
+      if(!confirm('Excluir TODOS os posts do Firebase?\n\nIsso remove as postagens da base (as que aparecem como recicladas/não editáveis).')) return;
+      try{
+        const snap = await db.collection('emotiss_blog').get();
+        if(snap.empty){ alert('Nenhum post para excluir.'); return; }
+        const batch = db.batch();
+        snap.forEach(doc=> batch.delete(doc.ref));
+        await batch.commit();
+        await carregarPostsBlog();
+        alert('Todos os posts foram excluídos.');
+      }catch(e){ console.error(e); alert('Erro ao excluir todos: '+e.message); }
+    });
+
+    updateBlogPreview();
+</script>
+
+<!-- Módulo: Gerenciador de Imagens do Site -->
+<div class="module" id="modulo-imagens">
+  <div class="module-head"><div><h2>Galeria de Imagens do Site</h2><p>Gerencie as imagens do hero e outras áreas do site.</p></div></div>
+  <div class="module-body">
+    <div class="grid-2">
+      <div class="field"><label>Imagem Hero</label><input class="input" id="img-hero" type="text" placeholder="img/hero-bg.jpg"></div>
+      <div class="field"><label>Imagem Sobre</label><input class="input" id="img-sobre" type="text" placeholder="img/equipe.jpg"></div>
+    </div>
+    <div class="field">
+      <label>Outras Imagens (vírgula separada)</label>
+      <input class="input" id="img-outras" type="text" placeholder="img/espaco-luz.jpg, img/consultorio-1.jpg">
+    </div>
+    <div class="actions">
+      <button class="btn btn--primary" id="btn-salvar-imagens">Salvar Caminhos das Imagens</button>
+      <span class="save-state" id="saveStateImagens"></span>
+    </div>
+    <div id="preview-imagens" style="margin-top:1rem; padding:1rem; background:#FBF8F1; border:1px solid var(--line); border-radius:12px">
+      <strong>Prévia:</strong> Os caminhos serão usados para preencher as tags <code>data-text</code> no index.html.
+    </div>
+  </div>
+</div>
+
+<script>
+  // Gerenciador de imagens do site
+  const imgHero = document.getElementById('img-hero');
+  const imgSobre = document.getElementById('img-sobre');
+  const imgOutras = document.getElementById('img-outras');
+  const saveStateImagens = document.getElementById('saveStateImagens');
+  const btnSalvarImagens = document.getElementById('btn-salvar-imagens');
+
+  function salvarImagens() {
+    const hero = (imgHero.value || '').trim();
+    const sobre = (imgSobre.value || '').trim();
+    const outras = (imgOutras.value || '').split(',').map(t=>t.trim()).filter(t=>t).join(', ');
+    if(!hero || !sobre){ saveStateImagens.textContent='Preencha hero e sobre.'; saveStateImagens.style.color='#A33'; return; }
+    const dados = { heroImg: hero, sobreImg: sobre, outrasImagens: outras };
+    db.collection('emotiss_config').doc('config').set(dados, {merge:true})
+      .then(()=>{ saveStateImagens.textContent='✅ Imagens salvas no Firebase.'; setTimeout(()=>saveStateImagens.textContent='', 3000); }
+      .catch(e=>{ console.error(e); saveStateImagens.textContent='❌ Erro ao salvar: '+e.message; setTimeout(()=>saveStateImagens.textContent='', 3000); });
+  }
+  btnSalvarImagens.addEventListener('click', salvarImagens);
+
+  // Pré-visualização simples
+  const previewImagens = document.getElementById('preview-imagens');
+  function atualizarPreview(){ previewImagens.innerHTML = '<strong>Hero:</strong> ' + (imgHero.value||'—') + ' | <strong>Sobre:</strong> ' + (imgSobre.value||'—') + ' | <strong>Outras:</strong> ' + (imgOutras.value||'—'); }
+  [imgHero, imgSobre, imgOutras].forEach(el=> el.addEventListener('input', atualizarPreview));
+  atualizarPreview();
+</script>
+</body>
+</html>
