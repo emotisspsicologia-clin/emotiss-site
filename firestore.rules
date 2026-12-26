@@ -18,7 +18,7 @@ service cloud.firestore {
                         'whatsapp', 'instagram', 'facebook', 'linkedin'
                       ])
                    && request.resource.data.size() <= 14
-                   && request.resource.data.values().all(v => v is string && v.size() <= 5000);
+                   && request.resource.data.values().all(v, v is string && v.size() <= 5000);
     }
 
     // Perguntas frequentes
@@ -58,7 +58,7 @@ service cloud.firestore {
                    && request.resource.data.keys().hasOnly(['heroSlides'])
                    && request.resource.data.heroSlides is list
                    && request.resource.data.heroSlides.size() <= 12
-                   && request.resource.data.heroSlides.all(s =>
+                   && request.resource.data.heroSlides.all(s,
                         s is map
                         && s.keys().hasOnly(['src', 'focusX', 'focusY', 'zoom'])
                         && s.src is string && s.src.size() <= 300000
