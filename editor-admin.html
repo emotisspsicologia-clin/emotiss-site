@@ -319,8 +319,18 @@
       messagingSenderId: "960084497036",
       appId: "1:960084497036:web:3222ff23ff842823ace1a9"
     };
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.firestore();
+    let db = null;
+    try {
+      if (!window.firebase) throw new Error('Firebase SDK não carregou');
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+    } catch (e) {
+      console.warn('Firebase indisponível:', e);
+      const se = document.getElementById('statusConectado');
+      const sd = document.getElementById('statusDot');
+      if (se) se.textContent = 'Modo local (sem conexão)';
+      if (sd) sd.classList.remove('ok');
+    }
 
     // Navegação
     const navItems = document.querySelectorAll('.navitem[data-module]');
@@ -337,13 +347,17 @@
     // Status conexão
     const statusEl = document.getElementById('statusConectado');
     const statusDot = document.getElementById('statusDot');
-    firebase.auth().signInAnonymously().then(()=>{
-      statusEl.textContent='Conectado (anônimo)'; statusDot.classList.add('ok');
-      carregarTodosDados();
-    }).catch((error)=>{
-      console.error('Erro Firebase:', error);
+    if (window.firebase && firebase.auth) {
+      firebase.auth().signInAnonymously().then(()=>{
+        statusEl.textContent='Conectado (anônimo)'; statusDot.classList.add('ok');
+        carregarTodosDados();
+      }).catch((error)=>{
+        console.error('Erro Firebase:', error);
+        statusEl.textContent='Modo local (sem conexão)'; statusDot.classList.remove('ok');
+      });
+    } else {
       statusEl.textContent='Modo local (sem conexão)'; statusDot.classList.remove('ok');
-    });
+    }
 
     async function carregarTodosDados(){ await carregarTextosFirebase(); await carregarFaqsFirebase(); }
     async function carregarTextosFirebase(){
@@ -436,6 +450,7 @@
     }
     document.getElementById('btn-cancelar-faq-edit').addEventListener('click', resetFaqForm);
     document.getElementById('btn-salvar-faq').addEventListener('click', async ()=>{
+      if(!db){ setStatus('saveStateFaq','Sem conexão com Firebase.', false); return; }
       const cat=document.getElementById('sel-faq-cat').value; const q=txt('txt-faq-q'); const a=txt('txt-faq-a');
       if(!q||!a){ setStatus('saveStateFaq','Preencha pergunta e resposta.', false); return; }
       const id = faqEditingId || (q.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'faq');
@@ -452,14 +467,20 @@
     // Blog preview
     function getBlogTags(){ return (document.getElementById('txt-blog-tags').value||'').split(',').map(t=>t.trim()).filter(Boolean); }
     function updateBlogPreview(){
-      document.getElementById('blog-preview-title').textContent = txt('txt-blog-title') || 'Título do post';
-      document.getElementById('blog-preview-excerpt').textContent = txt('txt-blog-excerpt') || 'O resumo do post vai aparecer aqui.';
+      const titleEl = document.getElementById('blog-preview-title');
+      const excerptEl = document.getElementById('blog-preview-excerpt');
+      const pimg = document.getElementById('blog-preview-img');
+      const tagsWrap = document.getElementById('blog-preview-tags');
+      const chipsWrap = document.getElementById('blog-tag-chips');
+      const uploadPathValue = document.getElementById('uploadPathValue');
+      if(titleEl) titleEl.textContent = txt('txt-blog-title') || 'Título do post';
+      if(excerptEl) excerptEl.textContent = txt('txt-blog-excerpt') || 'O resumo do post vai aparecer aqui.';
       const img = txt('txt-blog-img') || 'img/espaco-luz.jpg';
-      const pimg = document.getElementById('blog-preview-img'); pimg.src = img; pimg.style.display='block';
-      const tagsWrap = document.getElementById('blog-preview-tags'); const chipsWrap = document.getElementById('blog-tag-chips');
-      tagsWrap.innerHTML=''; chipsWrap.innerHTML='';
-      getBlogTags().forEach(tag=>{ const t=document.createElement('span'); t.className='ptag'; t.textContent=tag; tagsWrap.appendChild(t); const c=document.createElement('span'); c.className='chip'; c.textContent=tag; chipsWrap.appendChild(c); });
-      document.getElementById('uploadPathValue').textContent = img || 'â€”';
+      if(pimg){ pimg.src = img; pimg.style.display='block'; }
+      if(tagsWrap) tagsWrap.innerHTML='';
+      if(chipsWrap) chipsWrap.innerHTML='';
+      getBlogTags().forEach(tag=>{ if(tagsWrap){ const t=document.createElement('span'); t.className='ptag'; t.textContent=tag; tagsWrap.appendChild(t);} if(chipsWrap){ const c=document.createElement('span'); c.className='chip'; c.textContent=tag; chipsWrap.appendChild(c);} });
+      if(uploadPathValue) uploadPathValue.textContent = img || '—';
     }
     ['txt-blog-title','txt-blog-excerpt','txt-blog-img','txt-blog-tags','txt-blog-content','txt-blog-status'].forEach(id=>{ const el=document.getElementById(id); if(el){ el.addEventListener('input',updateBlogPreview); el.addEventListener('change',updateBlogPreview);} });
     document.getElementById('btn-limpar-blog').addEventListener('click', ()=>{
@@ -512,6 +533,7 @@
     }
 
     document.getElementById('btn-salvar-blog').addEventListener('click', async ()=>{
+      if(!db){ setStatus('saveStateBlog','Sem conexão com Firebase.', false); return; }
       const title=txt('txt-blog-title'), excerpt=txt('txt-blog-excerpt');
       if(!title||!excerpt){ setStatus('saveStateBlog','Preencha título e resumo.', false); return; }
       const dado={ title, excerpt, content:txt('txt-blog-content'), featuredImage:txt('txt-blog-img')||'img/espaco-luz.jpg', tags:getBlogTags(), status:document.getElementById('txt-blog-status').value, createdAt:new Date().toISOString() };
@@ -584,11 +606,10 @@
     // Posts recolhível
     const postsToggle=document.getElementById('postsToggle'); const postsPanel=document.getElementById('postsPanel');
     postsToggle.addEventListener('click',()=>{ const collapsed=postsPanel.classList.toggle('is-collapsed'); postsToggle.setAttribute('aria-expanded', String(!collapsed)); });
-    // Posts recolhível
     document.getElementById('btn-recarregar-posts').addEventListener('click', carregarPostsBlog);
     document.getElementById('btn-excluir-todos-posts').addEventListener('click', async ()=>{
-      if(!confirm('Excluir TODOS os posts do Firebase?\n\nIsso remove as postagens da base (as que aparecem como recicladas/não editáveis).')) return;
-      if(!confirm('Excluir TODOS os posts do Firebase?\\n\\nIsso remove as postagens da base (as que aparecem como recicladas/não editáveis).')) return;
+      if(!confirm('Excluir TODOS os posts do Firebase?\n\nIsso remove as postagens da base.')) return;
+      try{
         const snap = await db.collection('emotiss_blog').get();
         if(snap.empty){ alert('Nenhum post para excluir.'); return; }
         const batch = db.batch();
@@ -624,6 +645,7 @@
       }catch(e){ console.warn("Erro ao carregar imagens:", e); }
     }
     async function salvarImagens(){
+      if(!db){ setStatus('saveStateImagens','Sem conexão com Firebase.', false); return; }
       const hero = (imgHero.value || "").trim();
       const sobre = (imgSobre.value || "").trim();
       const outras = (imgOutras.value || "").split(",").map(function(t){return t.trim();}).filter(Boolean).join(", ");
