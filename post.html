@@ -7,9 +7,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://*.googleapis.com https://*.gstatic.com https://www.googleapis.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebaseio.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Boas-vindas à Emotiss. · Blog Emotiss</title>
 <meta name="description" content="Uma história que começou com o propósito de reunir ciência e acolhimento. Conheça o blog da Emotiss.">
-<link rel="canonical" href="https://emotiss.com.br/blog/boas-vindas.html">
+<link rel="canonical" href="">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Emotiss">
+<!-- Meta tags serão atualizadas dinamicamente pelo JS após o post carregar -->
 <meta property="og:title" content="Boas-vindas à Emotiss.">
 <meta property="og:description" content="Uma história que começou com o propósito de reunir ciência e acolhimento. Conheça o blog da Emotiss.">
 <meta property="og:url" content="https://emotiss.com.br/blog/boas-vindas.html">
@@ -782,20 +783,24 @@ img,svg{display:block;max-width:100%}
 
 <script>
 (function () {
-  var url = encodeURIComponent(window.location.href);
-  var title = encodeURIComponent(document.title);
-  var share = {
-    whatsapp: 'https://wa.me/?text=' + title + '%20' + url,
-    x: 'https://twitter.com/intent/tweet?text=' + title + '&url=' + url,
-    facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + url,
-    linkedin: 'https://www.linkedin.com/sharing/share-offsite/?url=' + url
-  };
-  document.querySelectorAll('[data-share]').forEach(function (a) {
-    var target = share[a.getAttribute('data-share')];
-    if (target) a.href = target;
-    a.target = '_blank';
-    a.rel = 'noopener';
-  });
+  function reInicializarCompartilhamento() {
+    var url = encodeURIComponent(window.location.href);
+    var title = encodeURIComponent(document.title);
+    var share = {
+      whatsapp: 'https://wa.me/?text=' + title + '%20' + url,
+      x: 'https://twitter.com/intent/tweet?text=' + title + '&url=' + url,
+      facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + url,
+      linkedin: 'https://www.linkedin.com/sharing/share-offsite/?url=' + url
+    };
+    document.querySelectorAll('[data-share]').forEach(function (a) {
+      var target = share[a.getAttribute('data-share')];
+      if (target) a.href = target;
+      a.target = '_blank';
+      a.rel = 'noopener';
+    });
+  }
+  window.reInicializarCompartilhamento = reInicializarCompartilhamento;
+  reInicializarCompartilhamento();
 
   function copyLink(done) {
     var text = window.location.href;
@@ -1031,6 +1036,26 @@ img,svg{display:block;max-width:100%}
       if (el) el.textContent = text;
     }
     document.title = post.title + ' · Blog Emotiss';
+    // Atualizar tags meta para compartilhamento correto
+    var ogTitle = document.querySelector('meta[property="og:title"]');
+    var ogDesc = document.querySelector('meta[property="og:description"]');
+    var ogUrl = document.querySelector('meta[property="og:url"]');
+    var ogImg = document.querySelector('meta[property="og:image"]');
+    var twTitle = document.querySelector('meta[name="twitter:title"]');
+    var twDesc = document.querySelector('meta[name="twitter:description"]');
+    var twImg = document.querySelector('meta[name="twitter:image"]');
+    if (ogTitle) ogTitle.setAttribute('content', post.title);
+    if (ogDesc) ogDesc.setAttribute('content', post.excerpt || 'Blog Emotiss');
+    if (ogUrl) ogUrl.setAttribute('content', window.location.href);
+    if (ogImg) ogImg.setAttribute('content', post.cover || 'https://emotiss.com.br/img/espaco-luz.jpg');
+    if (twTitle) twTitle.setAttribute('content', post.title);
+    if (twDesc) twDesc.setAttribute('content', post.excerpt || 'Blog Emotiss');
+    if (twImg) twImg.setAttribute('content', post.cover || 'https://emotiss.com.br/img/espaco-luz.jpg');
+    // Atualizar tag canonical para compartir correto
+    var canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute('href', window.location.href);
+    // Re-executar links de compartilhamento com os novos dados do post
+    reInicializarCompartilhamento();
     set('.cover__title', post.title);
     set('.cover__excerpt', post.excerpt || '');
     set('.cover__kicker', 'Blog Emotiss · ' + (post.category || 'Saúde & Psicologia'));

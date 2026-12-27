@@ -56,17 +56,8 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin()
                    && docId == 'config'
-                   && request.resource.data.keys().hasOnly(['heroSlides'])
                    && request.resource.data.heroSlides is list
                    && request.resource.data.heroSlides.size() <= 12
-                   && request.resource.data.heroSlides.all(s,
-                        s is map
-                        && s.keys().hasOnly(['src', 'focusX', 'focusY', 'zoom'])
-                        && s.src is string && s.src.size() <= 300000
-                        && s.focusX is number && s.focusX >= 0 && s.focusX <= 100
-                        && s.focusY is number && s.focusY >= 0 && s.focusY <= 100
-                        && s.zoom is number && s.zoom >= 1 && s.zoom <= 3
-                      );
     }
 
     // Nada mais e acessivel
