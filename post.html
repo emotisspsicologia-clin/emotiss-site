@@ -783,9 +783,13 @@ img,svg{display:block;max-width:100%}
 
 <script>
 (function () {
+  function slugify(s){
+    return (s||'post').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60) || 'post';
+  }
   function atualizarCompartilhamento(post) {
-    var pageUrl = (post && post.id)
-      ? ('https://emotiss.com.br/blog/' + encodeURIComponent(post.id) + '.html')
+    var slug = (post && (post.slug || (post.title ? slugify(post.title) : post.id))) || null;
+    var pageUrl = slug
+      ? ('https://emotiss.com.br/blog/' + encodeURIComponent(slug) + '.html')
       : (window.__postShareUrl || window.location.href);
     var title = (post && post.title) ? (post.title + ' · Blog Emotiss') : document.title;
     window.__postShareUrl = pageUrl;
@@ -1042,7 +1046,8 @@ img,svg{display:block;max-width:100%}
     }
     document.title = post.title + ' · Blog Emotiss';
     // Atualizar meta tags e compartilhamento com os dados reais do post
-    var shareUrl = 'https://emotiss.com.br/blog/' + encodeURIComponent(post.id || id) + '.html';
+    var slug = post.slug || (post.title ? (post.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60) || post.id || id) : (post.id || id));
+    var shareUrl = 'https://emotiss.com.br/blog/' + encodeURIComponent(slug) + '.html';
     var meta = {
       'meta[property="og:title"]': post.title,
       'meta[property="og:description"]': post.excerpt || 'Blog Emotiss',
