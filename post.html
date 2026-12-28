@@ -13,7 +13,7 @@
 <!-- Meta tags serão atualizadas dinamicamente pelo JS após o post carregar -->
 <meta property="og:title" content="Boas-vindas à Emotiss.">
 <meta property="og:description" content="Uma história que começou com o propósito de reunir ciência e acolhimento. Conheça o blog da Emotiss.">
-<meta property="og:url" content="https://emotiss.com.br/post.html?post=PL0RrvW4uyX3OrGiPmZL">
+<meta property="og:url" content="https://emotiss.com.br/blog/boas-vindas-a-emotiss.html">
 <meta property="og:image" content="https://emotiss.com.br/img/uploads/capa-PL0RrvW4uyX3OrGiPmZL.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Boas-vindas à Emotiss.">
@@ -789,8 +789,13 @@ img,svg{display:block;max-width:100%}
   var COVERS_HOSPEDADAS = {
     'PL0RrvW4uyX3OrGiPmZL': 'https://emotiss.com.br/img/uploads/capa-PL0RrvW4uyX3OrGiPmZL.webp'
   };
+  var SLUGS_PUBLICADOS = {
+    'PL0RrvW4uyX3OrGiPmZL': 'boas-vindas-a-emotiss'
+  };
   var IMAGEM_PADRAO = 'https://emotiss.com.br/img/espaco-luz.jpg';
   function urlDoPost(id) {
+    var slug = SLUGS_PUBLICADOS[id];
+    if (slug) return 'https://emotiss.com.br/blog/' + encodeURIComponent(slug) + '.html';
     return 'https://emotiss.com.br/post.html?post=' + encodeURIComponent(id || '');
   }
   function imagemDoPost(post, id) {
@@ -1060,8 +1065,9 @@ img,svg{display:block;max-width:100%}
     }
     document.title = post.title + ' · Blog Emotiss';
     // Atualizar meta tags e compartilhamento com os dados reais do post
-    var shareUrl = urlDoPost(post.id || id);
-    var imgPreview = imagemDoPost(post, post.id || id);
+    var postId = post.id || id;
+    var shareUrl = urlDoPost(postId);
+    var imgPreview = imagemDoPost(post, postId);
     var meta = {
       'meta[property="og:title"]': post.title,
       'meta[property="og:description"]': post.excerpt || 'Blog Emotiss',
