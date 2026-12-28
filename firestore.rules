@@ -23,7 +23,7 @@ service cloud.firestore {
                         'whatsapp', 'instagram', 'facebook', 'linkedin'
                       ])
                    && request.resource.data.size() <= 14
-                   && request.resource.data.values().all(v, v is string && v.size() <= 5000);
+                   && request.resource.data.values().all(v => v is string && v.size() <= 5000);
     }
 
     // Perguntas frequentes
