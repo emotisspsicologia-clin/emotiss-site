@@ -119,6 +119,7 @@ input[type=range]{accent-color:var(--accent);vertical-align:middle;max-width:140
   <button role="tab" data-tab="blog">Blog</button><button role="tab" data-tab="textos">Textos</button><button role="tab" data-tab="faq">FAQ</button><button role="tab" data-tab="imagens">Imagens</button>
  </nav>
  <span class="state" id="state" role="status">Conectando...</span>
+  <span id="authUser" hidden></span>
  <button id="previewToggle" class="ghost" aria-pressed="true">Ocultar prévia</button>
  <button id="discard" hidden>Descartar alterações</button>
  <button id="logout" hidden>Sair</button><button class="primary" id="publish">Publicar</button>
@@ -810,6 +811,7 @@ $('logout').onclick=()=>firebase.auth().signOut();
   firebase.auth().onAuthStateChanged(function(user){
     const ok=!!(user&&db);
     $('login').hidden=ok;$('logout').hidden=!ok;
+    $('authUser').hidden=!user;$('authUser').textContent=user?user.email:'';
     if(ok){loadData();}
     else{$('publish').disabled=true;say('Entre como administrador');}
   });
