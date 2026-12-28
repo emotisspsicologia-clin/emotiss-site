@@ -13,12 +13,12 @@
 <!-- Meta tags serão atualizadas dinamicamente pelo JS após o post carregar -->
 <meta property="og:title" content="Boas-vindas à Emotiss.">
 <meta property="og:description" content="Uma história que começou com o propósito de reunir ciência e acolhimento. Conheça o blog da Emotiss.">
-<meta property="og:url" content="https://emotiss.com.br/blog.html">
-<meta property="og:image" content="https://emotiss.com.br/img/espaco-luz.jpg">
+<meta property="og:url" content="https://emotiss.com.br/post.html?post=PL0RrvW4uyX3OrGiPmZL">
+<meta property="og:image" content="https://emotiss.com.br/img/uploads/capa-PL0RrvW4uyX3OrGiPmZL.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Boas-vindas à Emotiss.">
 <meta name="twitter:description" content="Uma história que começou com o propósito de reunir ciência e acolhimento. Conheça o blog da Emotiss.">
-<meta name="twitter:image" content="https://emotiss.com.br/img/espaco-luz.jpg">
+<meta name="twitter:image" content="https://emotiss.com.br/img/uploads/capa-PL0RrvW4uyX3OrGiPmZL.webp">
 <meta name="theme-color" content="#F4EFE5">
 <link rel="stylesheet" href="fonts.css">
 <link rel="icon" href="favicon.ico?v=6" sizes="any">
@@ -786,11 +786,25 @@ img,svg{display:block;max-width:100%}
   function slugify(s){
     return (s||'post').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60) || 'post';
   }
+  var COVERS_HOSPEDADAS = {
+    'PL0RrvW4uyX3OrGiPmZL': 'https://emotiss.com.br/img/uploads/capa-PL0RrvW4uyX3OrGiPmZL.webp'
+  };
+  var IMAGEM_PADRAO = 'https://emotiss.com.br/img/espaco-luz.jpg';
+  function urlDoPost(id) {
+    return 'https://emotiss.com.br/post.html?post=' + encodeURIComponent(id || '');
+  }
+  function imagemDoPost(post, id) {
+    var key = (post && post.id) || id;
+    if (key && COVERS_HOSPEDADAS[key]) return COVERS_HOSPEDADAS[key];
+    var capa = post && post.cover;
+    if (typeof capa === 'string' && /^https?:\/\//i.test(capa) && capa.length <= 1024) return capa;
+    return IMAGEM_PADRAO;
+  }
+  window.imagemDoPost = imagemDoPost;
+  window.urlDoPost = urlDoPost;
   function atualizarCompartilhamento(post) {
-    var slug = (post && (post.slug || (post.title ? slugify(post.title) : post.id))) || null;
-    var pageUrl = slug
-      ? ('https://emotiss.com.br/blog/' + encodeURIComponent(slug) + '.html')
-      : (window.__postShareUrl || window.location.href);
+    var id = (post && post.id) || null;
+    var pageUrl = id ? urlDoPost(id) : (window.__postShareUrl || window.location.href);
     var title = (post && post.title) ? (post.title + ' · Blog Emotiss') : document.title;
     window.__postShareUrl = pageUrl;
     var url = encodeURIComponent(pageUrl);
@@ -1046,16 +1060,16 @@ img,svg{display:block;max-width:100%}
     }
     document.title = post.title + ' · Blog Emotiss';
     // Atualizar meta tags e compartilhamento com os dados reais do post
-    var slug = post.slug || (post.title ? (post.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60) || post.id || id) : (post.id || id));
-    var shareUrl = 'https://emotiss.com.br/blog/' + encodeURIComponent(slug) + '.html';
+    var shareUrl = urlDoPost(post.id || id);
+    var imgPreview = imagemDoPost(post, post.id || id);
     var meta = {
       'meta[property="og:title"]': post.title,
       'meta[property="og:description"]': post.excerpt || 'Blog Emotiss',
       'meta[property="og:url"]': shareUrl,
-      'meta[property="og:image"]': post.cover || 'https://emotiss.com.br/img/espaco-luz.jpg',
+      'meta[property="og:image"]': imgPreview,
       'meta[name="twitter:title"]': post.title,
       'meta[name="twitter:description"]': post.excerpt || 'Blog Emotiss',
-      'meta[name="twitter:image"]': post.cover || 'https://emotiss.com.br/img/espaco-luz.jpg'
+      'meta[name="twitter:image"]': imgPreview
     };
     Object.keys(meta).forEach(function (sel) {
       var el = document.querySelector(sel);
