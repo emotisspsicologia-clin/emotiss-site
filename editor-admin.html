@@ -680,6 +680,9 @@ $('discard').onclick=()=>{
 async function guard(fn){
   const need={blog:'posts',textos:'texts',faq:'faq',imagens:'slides'}[tab];
   if(!db||!loaded[need]){say('Sem acesso ao Firebase. Recarregue a página. Seu rascunho continua salvo.',true);return;}
+  const u=firebase.auth&&firebase.auth().currentUser;
+  if(!u){say('Entre com o e-mail/senha do admin para publicar.',true);return;}
+  if(u.email!=='emotiss.psicologia@gmail.com'){say('Sua conta não tem permissão de admin.',true);return;}
   const b=$('publish');b.disabled=true;say('Publicando...');
   try{await fn();}catch(e){console.error(e);say('Não publicou: '+e.message,true);}
   finally{b.disabled=false;header();}
