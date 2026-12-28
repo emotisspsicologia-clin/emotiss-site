@@ -614,6 +614,7 @@ img,svg{display:block;max-width:100%}
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
   function formatDate(iso){ if(!iso) return ''; try{ var d=new Date(iso); return isNaN(d)?'':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}).replace('.',''); }catch(e){ return ''; } }
   function formatDateTime(iso){ return formatDate(iso); }
+  function formatHora(iso){ if(!iso) return ''; try{ var d=new Date(iso); return isNaN(d)?'':d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'}); }catch(e){ return ''; } }
   var ALLOWED = {
     P: ['align', 'class'], BR: [], STRONG: [], B: [], EM: [], I: [], U: [], S: [], STRIKE: [],
     H2: ['align'], H3: ['align'], H4: ['align'], UL: [], OL: [], LI: [],
@@ -758,7 +759,8 @@ img,svg{display:block;max-width:100%}
     esc:esc,
     sanitize:sanitize,
     formatDate:formatDate,
-    formatDateTime:formatDateTime
+    formatDateTime:formatDateTime,
+    formatHora:formatHora
   };
 })();
 </script>
@@ -1089,6 +1091,8 @@ img,svg{display:block;max-width:100%}
     set('.cover__kicker', 'Blog Emotiss · ' + (post.category || 'Saúde & Psicologia'));
     var autores = data.authors || (data.author ? [data.author] : []);
     var autor = autores.filter(function (a) { return a.id === post.authorId; })[0] || autores[0] || data.author || {};
+    if (!autor.name) autor.name = 'Equipe Emotiss';
+    if (!autor.photo) autor.photo = 'img/uploads/author-3a9ca63292.png';
     set('.print-title h1', post.title);
     var coverBg = document.querySelector('.cover__bg');
     if (coverBg && post.cover) coverBg.src = post.cover;
@@ -1129,9 +1133,11 @@ img,svg{display:block;max-width:100%}
       var completo = fmt(carimbo) || '';
       var editTxt = '';
       if (post.updatedAt && post.publishedAt && post.updatedAt > post.publishedAt) {
-        editTxt = fmt(post.updatedAt) || '';
+        var dataEdit = fmt(post.updatedAt) || '';
+        var horaEdit = EmotissContent.formatHora ? EmotissContent.formatHora(post.updatedAt) : '';
+        editTxt = (dataEdit && dataEdit !== completo ? dataEdit + (horaEdit ? ' · ' + horaEdit : '') : (horaEdit ? 'às ' + horaEdit : ''));
       }
-      var dataFinal = completo + (editTxt && editTxt !== completo ? ' · Atualizado ' + editTxt : '');
+      var dataFinal = completo + (editTxt ? ' · Atualizado ' + editTxt : '');
       set('.cover__data', dataFinal);
       set('.print-title__meta', dataFinal + ' · por ' + (autor.name || 'Equipe Emotiss'));
       set('.print-foot__meta', dataFinal + ' · ' + (autor.name || 'Equipe Emotiss'));
