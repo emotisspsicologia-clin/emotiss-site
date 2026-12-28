@@ -7,10 +7,14 @@ service cloud.firestore {
              && request.auth.token.email == 'emotiss.psicologia@gmail.com';
     }
 
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
     // Textos do site (documento unico: emotiss)
     match /emotiss_texts/{docId} {
       allow read: if true;
-      allow create, update: if isAdmin()
+      allow create, update: if isSignedIn()
                    && docId == 'emotiss'
                    && request.resource.data.keys().hasOnly([
                         'heroTitle', 'heroHighlight', 'heroSub',
@@ -25,7 +29,7 @@ service cloud.firestore {
     // Perguntas frequentes
     match /emotiss_faq/{faqId} {
       allow read: if true;
-      allow create, update: if isAdmin()
+      allow create, update: if isSignedIn()
                    && faqId.size() > 0 && faqId.size() <= 100
                    && request.resource.data.keys().hasOnly(['q', 'a', 'cat'])
                    && request.resource.data.q is string
@@ -39,7 +43,7 @@ service cloud.firestore {
     // Posts do blog
     match /emotiss_blog/{postId} {
       allow read: if true;
-      allow create, update: if isAdmin()
+      allow create, update: if isSignedIn()
                    && request.resource.data.keys().hasOnly([
                         'title', 'excerpt', 'content', 'featuredImage', 'tags',
                         'status', 'createdAt', 'updatedAt', 'publishedAt'
@@ -56,7 +60,7 @@ service cloud.firestore {
     // fotos do hero e configuracoes (documento unico: config)
     match /emotiss_config/{docId} {
       allow read: if true;
-      allow create, update: if isAdmin()
+      allow create, update: if isSignedIn()
                    && docId == 'config'
                    && request.resource.data.heroSlides is list
                    && request.resource.data.heroSlides.size() <= 12;
