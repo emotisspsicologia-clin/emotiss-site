@@ -299,6 +299,32 @@ img,svg{display:block;max-width:100%}
 .blog-vazio .pill{margin-top:.5rem}
 @media(max-width:820px){.blog-head{grid-template-columns:1fr}.blog-head__nota{justify-self:start}}
 @media(max-width:760px){.blog-card--destaque{grid-template-columns:1fr}.blog-card--destaque .blog-card__cover{min-height:0;aspect-ratio:16/10}.blog-linha{grid-template-columns:56px minmax(0,1fr) auto}.blog-top__nav a:not(.is-cta){display:none}}
+/* ---------- blog: revista ---------- */
+.blog-index{grid-template-columns:minmax(0,1fr)}
+.rev-destaque{position:relative;display:flex;align-items:flex-end;min-height:clamp(300px,42vw,460px);border-radius:calc(var(--radius) + 6px);overflow:hidden;background:var(--band);color:var(--cream)}
+.rev-destaque img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rev-destaque::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,17,16,.1) 20%,rgba(18,17,16,.88))}
+.rev-destaque__texto{position:relative;z-index:1;display:flex;flex-direction:column;gap:.5rem;padding:clamp(1.2rem,3vw,2.4rem);max-width:700px}
+.rev-destaque__titulo{font-family:var(--display);font-size:clamp(1.7rem,4vw,2.8rem);font-weight:500;letter-spacing:-.03em;line-height:1.05}
+.rev-destaque__resumo{font-size:.9rem;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rev-meta{display:block;font-size:.68rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.rev-destaque .rev-meta{color:var(--cream-soft)}
+.rev-temas{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
+.rev-temas button{font:500 .8rem var(--sans);min-height:40px;padding:0 1rem;border-radius:999px;border:1px solid var(--line-strong);background:none;color:var(--ink);cursor:pointer}
+.rev-temas button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.rev-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));column-gap:2rem}
+.rev-item{display:flex;align-items:center;gap:1rem;padding:.9rem 0;border-bottom:1px solid var(--line)}
+.rev-item img{width:84px;height:84px;flex:none;object-fit:cover;border-radius:14px}
+.rev-item__titulo{display:block;margin-top:.3rem;font-family:var(--display);font-size:1.1rem;font-weight:500;line-height:1.25}
+.rev-item:hover .rev-item__titulo{color:var(--accent)}
+.rev-destaque[hidden],.rev-item[hidden]{display:none}
+@media(max-width:640px){
+  .blog-head{padding-block:1.4rem .4rem;gap:.7rem}
+  .blog-head h1{margin-top:.4rem}
+  .blog-index-shell{padding-top:.8rem}
+  .blog-index{margin-top:.7rem}
+  .rev-destaque{min-height:290px}
+}
 </style>
 </head>
 <body>
@@ -388,30 +414,45 @@ img,svg{display:block;max-width:100%}
   var db=firebase.firestore();
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
   function fmtDate(iso){ if(!iso) return ''; try{ var d=new Date(iso); return isNaN(d)?'':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}).replace('.',''); }catch(e){ return ''; } }
+  var temaAtivo='';
   function render(posts){
     var el=document.getElementById('blog-index'); var count=document.querySelector('.blog-index-count');
     if(!el) return;
     var pub=posts.filter(function(p){return (p.status||'published')==='published';});
     if(count) count.textContent = pub.length===1?'1 texto':pub.length+' textos';
     if(!pub.length){ el.innerHTML='<div style="padding:2rem;border:1px solid var(--line);border-radius:18px;background:#FBF8F1;color:var(--ink-soft)">Nenhuma publicação no momento.</div>'; return; }
-    el.innerHTML = pub.map(function(p, i){
-      var cat = (p.tags&&p.tags[0]) || 'Psicologia';
-      var date = fmtDate(p.createdAt);
-      var meta = esc(cat) + (date ? ' • '+esc(date) : '');
-      var cover = p.featuredImage || p.cover || 'img/espaco-luz.jpg';
-      var href = p.url || ('post.html?post=' + encodeURIComponent(p.id||''));
-      var excerpt = p.excerpt || '';
-      var cls = i===0 ? 'blog-card blog-card--destaque reveal in' : 'blog-card reveal in';
-      return '<a class="'+cls+'" href="'+esc(href)+'">'+
-        '<span class="blog-card__cover"><img src="'+esc(cover)+'" alt="" loading="lazy">'+(i===0?'<span class="blog-card__tag">Destaque</span>':'')+'</span>'+
-        '<span class="blog-card__body">'+
-          '<span class="blog-card__meta">'+meta+'</span>'+
-          '<span class="blog-card__title">'+esc(p.title||'')+'</span>'+
-          '<span class="blog-card__excerpt">'+esc(excerpt)+'</span>'+
-          '<span class="blog-card__autor"><span class="blog-card__avatar">E</span>Equipe Emotiss</span>'+
-          '<span class="blog-card__link">Ler publicação <span aria-hidden="true">→</span></span>'+
-        '</span></a>';
-    }).join('');
+    var temas=[];
+    pub.forEach(function(p){ (p.tags||[]).forEach(function(t){ if(temas.indexOf(t)<0) temas.push(t); }); });
+    var comFiltro = pub.length>=4 && temas.length>=2;
+    if(!comFiltro || temas.indexOf(temaAtivo)<0) temaAtivo='';
+    function dados(p){
+      var palavras=String(p.content||'').replace(/<[^>]*>/g,' ').split(/\s+/).filter(Boolean).length;
+      var partes=[(p.tags&&p.tags[0])||'Psicologia'];
+      var date=fmtDate(p.createdAt); if(date) partes.push(date);
+      if(palavras) partes.push(Math.max(1,Math.round(palavras/200))+' min');
+      return {meta:esc(partes.join(' • ')), capa:esc(p.featuredImage||p.cover||'img/espaco-luz.jpg'),
+        href:esc(p.url||('post.html?post='+encodeURIComponent(p.id||''))), tags:esc(JSON.stringify(p.tags||[]))};
+    }
+    var html=pub.map(function(p,i){
+      var d=dados(p);
+      if(i===0) return '<a class="rev-destaque" data-tags="'+d.tags+'" href="'+d.href+'">'+
+        '<img src="'+d.capa+'" alt="">'+
+        '<span class="rev-destaque__texto"><span class="rev-meta">Destaque • '+d.meta+'</span>'+
+        '<span class="rev-destaque__titulo">'+esc(p.title||'')+'</span>'+
+        '<span class="rev-destaque__resumo">'+esc(p.excerpt||'')+'</span></span></a>';
+      return '<a class="rev-item" data-tags="'+d.tags+'" href="'+d.href+'">'+
+        '<img src="'+d.capa+'" alt="" loading="lazy">'+
+        '<span><span class="rev-meta">'+d.meta+'</span><span class="rev-item__titulo">'+esc(p.title||'')+'</span></span></a>';
+    });
+    var chips = comFiltro ? '<div class="rev-temas" role="group" aria-label="Filtrar por tema">'+
+      [''].concat(temas).map(function(t){ return '<button type="button" data-tema="'+esc(t)+'">'+esc(t||'Todos')+'</button>'; }).join('')+'</div>' : '';
+    el.innerHTML = html[0] + chips + '<div class="rev-lista">' + html.slice(1).join('') + '</div>';
+    function filtrar(){
+      el.querySelectorAll('[data-tags]').forEach(function(c){ c.hidden = !!temaAtivo && JSON.parse(c.getAttribute('data-tags')).indexOf(temaAtivo)<0; });
+      el.querySelectorAll('[data-tema]').forEach(function(x){ x.setAttribute('aria-pressed', String(x.getAttribute('data-tema')===temaAtivo)); });
+    }
+    el.querySelectorAll('[data-tema]').forEach(function(x){ x.addEventListener('click',function(){ temaAtivo=x.getAttribute('data-tema'); filtrar(); }); });
+    filtrar();
   }
   Promise.resolve().then(function(){
     db.collection('emotiss_blog').orderBy('createdAt','desc').onSnapshot(function(snap){
