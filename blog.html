@@ -325,6 +325,17 @@ img,svg{display:block;max-width:100%}
   .blog-index{margin-top:.7rem}
   .rev-destaque{min-height:290px}
 }
+@media(min-width:961px){
+  .blog-head{padding-block:1.8rem .8rem}
+  .blog-head h1{font-size:clamp(2.4rem,4vw,3.3rem)}
+  .blog-head h1 br{display:none}
+  .blog-index-shell{padding-top:.8rem}
+  .blog-index.jornal{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:2.5rem;align-items:start}
+  .jornal .rev-temas{grid-column:1/-1;order:-1;margin:0 0 .4rem}
+  .jornal .rev-destaque{position:sticky;top:1rem;min-height:430px}
+  .jornal .rev-lista{grid-template-columns:minmax(0,1fr);align-content:start}
+  .jornal .rev-lista::before{content:"Recentes";font-size:.68rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+}
 </style>
 </head>
 <body>
@@ -346,7 +357,7 @@ img,svg{display:block;max-width:100%}
   <section class="blog-head shell">
     <div>
       <p class="eyebrow">Blog Emotiss · Saúde &amp; Psicologia</p>
-      <h1>Textos para ler<br>com calma.</h1>
+      <h1>Textos para ler <br>com calma.</h1>
     </div>
     <p class="blog-head__nota">Psicologia, saúde mental e o cuidado que acontece no dia a dia. Leia sem pressa.</p>
   </section>
@@ -449,6 +460,7 @@ img,svg{display:block;max-width:100%}
     el.innerHTML = html[0] + chips + '<div class="rev-lista">' + html.slice(1).join('') + '</div>';
     function filtrar(){
       el.querySelectorAll('[data-tags]').forEach(function(c){ c.hidden = !!temaAtivo && JSON.parse(c.getAttribute('data-tags')).indexOf(temaAtivo)<0; });
+      el.classList.toggle('jornal', pub.length>=4 && !temaAtivo);
       el.querySelectorAll('[data-tema]').forEach(function(x){ x.setAttribute('aria-pressed', String(x.getAttribute('data-tema')===temaAtivo)); });
     }
     el.querySelectorAll('[data-tema]').forEach(function(x){ x.addEventListener('click',function(){ temaAtivo=x.getAttribute('data-tema'); filtrar(); }); });
