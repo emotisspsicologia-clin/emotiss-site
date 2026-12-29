@@ -423,6 +423,20 @@ img,svg{display:block;max-width:100%}
 }
 @media(max-width:640px){.toc__nav{grid-template-columns:1fr}.relacionados__grid{grid-template-columns:1fr}}
 @media print{.leitura{display:block}.toc,.relacionados{display:none !important}}
+/* ---------- ajustes de leitura ---------- */
+.revista .cover__kicker{font-size:.74rem}
+.revista .cover__autor{font-size:.78rem}
+.revista .cover__data{font-size:.74rem}
+.revista .cover__meta{font-size:.74rem}
+.relacionados[hidden]{display:none}
+.article__assinatura .post-tools--compact{flex-direction:column;align-items:flex-start;gap:.8rem}
+.share-main{display:flex;flex-wrap:wrap;gap:.6rem}
+.share-main .pill{min-height:46px;font-family:var(--sans);cursor:pointer}
+.share-copy{background:none;border-color:var(--line-strong);color:var(--ink)}
+.share-copy .depois,.share-copy.is-copied .antes{display:none}
+.share-copy.is-copied .depois{display:inline}
+.share-extra{display:flex;align-items:center;flex-wrap:wrap;gap:1.2rem}
+.share-pdf{background:none;border:0;padding:.5rem 0;font:500 .82rem var(--sans);color:var(--ink-soft);text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -465,10 +479,7 @@ img,svg{display:block;max-width:100%}
           <span class="cover__autor">Equipe Emotiss</span>
           <span class="cover__data">22 dez 2026 · 10:30</span>
         </div>
-        <div class="cover__actions">
-          <a class="pill pill--ink" href="#artigo">Ler artigo <span aria-hidden="true">↓</span></a>
-          <a class="pill pill--outline" href="https://wa.me/5531988374248" target="_blank" rel="noopener">Falar no WhatsApp <span aria-hidden="true">↗</span></a>
-        </div>
+        
       </div>
       <figure class="revista__media">
         <img src="img/espaco-luz.jpg" alt="" width="2000" height="1333">
@@ -485,10 +496,7 @@ img,svg{display:block;max-width:100%}
       <p class="print-title__meta">20 de dezembro de 2026 · 10:30 · por Equipe Emotiss</p>
       <figure class="print-cover"><img src="img/espaco-luz.jpg" alt=""></figure>
     </div>
-    <header class="article__head">
-      <span><span class="n">01</span> · Blog Emotiss</span>
-      <span>Saúde &amp; Psicologia</span>
-    </header>
+    
 
     <div class="leitura">
       <aside class="toc" id="toc" aria-label="Índice do artigo">
@@ -541,17 +549,19 @@ img,svg{display:block;max-width:100%}
       </div>
 
       <div class="post-tools post-tools--compact">
-        <div class="post-tools__share">
-          <span class="k">Compartilhar</span>
+        <span class="k">Gostou? Compartilhe</span>
+        <div class="share-main">
+          <a class="pill pill--ink" data-share="whatsapp" href="#">WhatsApp <span aria-hidden="true">↗</span></a>
+          <button class="pill share-copy" data-copy type="button"><span class="antes">Copiar link</span><span class="depois">Link copiado</span></button>
+        </div>
+        <div class="share-extra">
           <div class="share-icons">
-            <a class="share-ico" data-share="whatsapp" href="#" aria-label="WhatsApp"><svg class="ico" aria-hidden="true"><use href="#ico-wa"/></svg></a>
             <a class="share-ico" data-share="x" href="#" aria-label="X"><svg class="ico" aria-hidden="true"><use href="#ico-x"/></svg></a>
             <a class="share-ico" data-share="facebook" href="#" aria-label="Facebook"><svg class="ico" aria-hidden="true"><use href="#ico-fb"/></svg></a>
             <a class="share-ico" data-share="linkedin" href="#" aria-label="LinkedIn"><svg class="ico" aria-hidden="true"><use href="#ico-in"/></svg></a>
-            <button class="share-ico" data-copy type="button" aria-label="Copiar link"><svg class="ico" aria-hidden="true"><use href="#ico-copy"/></svg></button>
           </div>
+          <button class="share-pdf" id="export-pdf" type="button">Salvar em PDF</button>
         </div>
-        <button class="pill pill--ink pill--sm" id="export-pdf" type="button">PDF <span aria-hidden="true">↓</span></button>
       </div>
       <span id="copy-status" class="sr-only" role="status" aria-live="polite"></span>
     </div>
@@ -814,6 +824,17 @@ img,svg{display:block;max-width:100%}
     var pageUrl = id ? urlDoPost(id) : (window.__postShareUrl || window.location.href);
     var title = (post && post.title) ? (post.title + ' · Blog Emotiss') : document.title;
     window.__postShareUrl = pageUrl;
+    aplicarLinks(pageUrl, title);
+    if (id && !SLUGS_PUBLICADOS[id]) {
+      var pagina = 'blog/p-' + encodeURIComponent(id) + '.html';
+      fetch(pagina, { method: 'HEAD' }).then(function (r) {
+        if (!r.ok) return;
+        window.__postShareUrl = 'https://emotiss.com.br/' + pagina;
+        aplicarLinks(window.__postShareUrl, title);
+      }).catch(function () {});
+    }
+  }
+  function aplicarLinks(pageUrl, title) {
     var url = encodeURIComponent(pageUrl);
     var text = encodeURIComponent(title);
     var share = {
