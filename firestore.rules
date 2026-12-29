@@ -2,34 +2,78 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Somente a conta da Emotiss escreve. A leitura do site e publica.
     function isAdmin() {
       return request.auth != null
              && request.auth.token.email == 'emotiss.psicologia@gmail.com';
     }
 
+    // Campo de texto ausente, ou texto de ate 5000 caracteres
+    function textoOk(k) {
+      return !(k in request.resource.data)
+             || (request.resource.data[k] is string && request.resource.data[k].size() <= 5000);
+    }
+
+    // So os campos ALTERADOS precisam estar na lista (campos antigos no documento nao travam)
+    function textosValidos(alterados) {
+      return alterados.hasOnly([
+               'heroTitle', 'heroHighlight', 'heroSub',
+               'sobreTitle', 'sobreP1', 'sobreP2', 'sobreStatement',
+               'contatoWhats', 'contatoEmail', 'contatoEndereco',
+               'whatsapp', 'instagram', 'facebook', 'linkedin'
+             ])
+             && textoOk('heroTitle') && textoOk('heroHighlight') && textoOk('heroSub')
+             && textoOk('sobreTitle') && textoOk('sobreP1') && textoOk('sobreP2') && textoOk('sobreStatement')
+             && textoOk('contatoWhats') && textoOk('contatoEmail') && textoOk('contatoEndereco')
+             && textoOk('whatsapp') && textoOk('instagram') && textoOk('facebook') && textoOk('linkedin');
+    }
+
     // Textos do site (documento unico: emotiss)
     match /emotiss_texts/{docId} {
       allow read: if true;
-      allow create, update: if isAdmin();
+      allow create: if isAdmin() && docId == 'emotiss'
+                   && textosValidos(request.resource.data.keys().toSet());
+      allow update: if isAdmin() && docId == 'emotiss'
+                   && textosValidos(request.resource.data.diff(resource.data).affectedKeys());
     }
 
     // Perguntas frequentes
     match /emotiss_faq/{faqId} {
       allow read: if true;
-      allow create, update, delete: if isAdmin();
+      allow create, update: if isAdmin()
+                   && faqId.size() > 0 && faqId.size() <= 100
+                   && request.resource.data.keys().hasOnly(['q', 'a', 'cat'])
+                   && request.resource.data.q is string
+                   && request.resource.data.q.size() > 0 && request.resource.data.q.size() <= 500
+                   && request.resource.data.a is string
+                   && request.resource.data.a.size() > 0 && request.resource.data.a.size() <= 20000
+                   && request.resource.data.cat in ['psicoterapia', 'psicologia', 'neuropsicologia', 'saude-mental'];
+      allow delete: if isAdmin();
     }
 
     // Posts do blog
     match /emotiss_blog/{postId} {
       allow read: if true;
-      allow create, update, delete: if isAdmin();
+      allow create, update: if isAdmin()
+                   && request.resource.data.keys().hasOnly([
+                        'title', 'excerpt', 'content', 'featuredImage', 'tags',
+                        'status', 'createdAt', 'updatedAt', 'publishedAt'
+                      ])
+                   && request.resource.data.title is string && request.resource.data.title.size() <= 300
+                   && request.resource.data.excerpt is string && request.resource.data.excerpt.size() <= 2000
+                   && request.resource.data.content is string && request.resource.data.content.size() <= 1000000
+                   && request.resource.data.featuredImage is string && request.resource.data.featuredImage.size() <= 300000
+                   && request.resource.data.tags is list && request.resource.data.tags.size() <= 20
+                   && request.resource.data.status in ['published', 'draft', 'archived'];
+      allow delete: if isAdmin();
     }
 
-    // Fotos do topo (documento unico: config)
+    // fotos do hero e configuracoes (documento unico: config)
     match /emotiss_config/{docId} {
       allow read: if true;
-      allow create, update: if isAdmin();
+      allow create, update: if isAdmin()
+                   && docId == 'config'
+                   && request.resource.data.heroSlides is list
+                   && request.resource.data.heroSlides.size() <= 12;
     }
 
     // Nada mais e acessivel
