@@ -511,21 +511,24 @@ img,svg{display:block;max-width:100%}
 
 /* ---------- footer ---------- */
 .footer{border-top:1px solid var(--line-strong);padding-block:clamp(2.5rem,5vw,4rem) 1.5rem;font-size:.78rem;color:var(--ink-soft)}
-.footer__grid{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,.8fr));gap:clamp(1.5rem,4vw,3.5rem)}
-.footer__brand p{margin-top:1rem;max-width:32ch;line-height:1.6}
-.footer__contact{display:grid;gap:.35rem;margin-top:1.1rem;font-size:.78rem}
-.footer__contact a{color:var(--ink);transition:color .25s}
-.footer__contact a:hover{color:var(--accent)}
-.social{display:flex;gap:.4rem;margin-top:1rem}
+.footer__grid{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,.7fr));gap:clamp(1.5rem,3.5vw,3rem);align-items:start}
+.footer__brand p{margin:1rem 0 0;max-width:30ch;line-height:1.65;font-size:.8rem}
+.social{display:flex;gap:.5rem;margin-top:1.1rem}
 .social__link{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line-strong);border-radius:50%;color:var(--ink);transition:background-color .25s,color .25s,border-color .25s,transform .25s var(--ease)}
 .social__link:hover{background:var(--ink);border-color:var(--ink);color:var(--paper);transform:translateY(-2px)}
 .social__link svg{width:16px;height:16px;display:block}
 @media(max-width:560px){.social__link{width:38px;height:38px}}
-.footer__col h4{font-family:var(--sans);font-size:.62rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 .8rem}
-.footer__col ul{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
-.footer__col a{transition:color .25s}
-.footer__col a:hover{color:var(--ink)}
-.footer__base{display:flex;justify-content:space-between;gap:.5rem 2rem;flex-wrap:wrap;margin-top:clamp(2rem,4vw,3rem);padding-top:1.1rem;border-top:1px solid var(--line);font-size:.66rem}
+.footer__col h4{font-family:var(--sans);font-size:.64rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 1rem}
+.footer__col ul{list-style:none;margin:0;padding:0;display:grid;gap:.65rem}
+.footer__col a{font-size:.78rem;white-space:nowrap;transition:color .25s}
+.footer__col a:hover{color:var(--accent)}
+.footer__col a.footer__hi{color:var(--accent);font-weight:700}
+.footer__regs{display:grid;gap:.75rem}
+.footer__reg{padding-left:12px;border-left:2px solid var(--blush);line-height:1.45}
+.footer__reg b{display:block;color:var(--ink);font-size:.82rem;font-weight:600}
+.footer__reg span{font-size:.72rem;color:var(--ink-soft)}
+.footer__place{margin-top:.5rem;display:inline-flex;align-items:center;gap:7px;font-size:.74rem;color:var(--ink-soft)}
+.footer__base{display:flex;justify-content:space-between;gap:.5rem 2rem;flex-wrap:wrap;margin-top:clamp(2rem,3.5vw,2.5rem);padding-top:1.1rem;border-top:1px solid var(--line);font-size:.66rem}
 .footer__base a:hover{color:var(--ink)}
 @media(max-width:900px){.footer__grid{grid-template-columns:1fr 1fr}.footer__brand{grid-column:1/-1}}
 @media(max-width:560px){.footer__grid{grid-template-columns:1fr}}
@@ -1143,10 +1146,7 @@ img,svg{display:block;max-width:100%}
     <div class="footer__grid">
       <div class="footer__brand">
         <a class="logo" href="#topo" aria-label="Emotiss — início"><img class="logo__img" src="img/emotiss-logo.svg" alt="Emotiss" width="156" height="48"></a>
-        <div class="footer__contact">
-          <a href="https://wa.me/5531988374248" target="_blank" rel="noopener"><span data-text="contatoWhats">(31) 98837-4248</span> <span aria-hidden="true">↗</span></a>
-          <a href="mailto:contato@emotiss.com.br"><span data-text="contatoEmail">contato@emotiss.com.br</span> <span aria-hidden="true">↗</span></a>
-        </div>
+        <p>Psicologia Clínica e Neuropsicologia. Um espaço de escuta, cuidado e autoconhecimento.</p>
         <div class="social" aria-label="Redes sociais da Emotiss">
           <a class="social__link" data-social="instagram" href="https://www.instagram.com/emotiss.psicologia/" target="_blank" rel="noopener" aria-label="Instagram">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.2 6.8h.01"/></svg>
@@ -1163,33 +1163,32 @@ img,svg{display:block;max-width:100%}
         </div>
       </div>
       <nav class="footer__col" aria-label="Navegação do rodapé">
-        <h4>Navegação</h4>
+        <h4>Explorar</h4>
         <ul>
           <li><a href="#sobre">Sobre</a></li>
           <li><a href="#servicos">Serviços</a></li>
           <li><a href="#equipe">Equipe</a></li>
-          <li><a href="#blog">Blog</a></li>
           <li><a href="#faq">FAQ</a></li>
-          <li><a href="#contato">Contato</a></li>
-          <li><a href="privacidade.html">Privacidade</a></li>
+          <li><a href="blog.html">Blog</a></li>
         </ul>
       </nav>
       <div class="footer__col">
         <h4>Atendimento</h4>
         <ul>
-          <li><a href="https://siage.emotiss.com.br/" target="_blank" rel="noopener">Agendar no SiAGE <span aria-hidden="true">↗</span></a></li>
-          <li><a href="https://wa.me/5531988374248" target="_blank" rel="noopener">WhatsApp <span aria-hidden="true">↗</span></a></li>
-          <li><a href="blog.html">Blog Emotiss <span aria-hidden="true">→</span></a></li>
+          <li><a class="footer__hi" href="https://siage.emotiss.com.br/" target="_blank" rel="noopener">Agendar no SiAGE <span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://wa.me/5531988374248" target="_blank" rel="noopener"><span data-text="contatoWhats">(31) 98837-4248</span> <span aria-hidden="true">↗</span></a></li>
+          <li><a href="mailto:contato@emotiss.com.br"><span data-text="contatoEmail">contato@emotiss.com.br</span> <span aria-hidden="true">↗</span></a></li>
           <li><a href="https://cadastro.cfp.org.br/" target="_blank" rel="noopener">Consulta CRP <span aria-hidden="true">↗</span></a></li>
+          <li><a href="privacidade.html">Privacidade e LGPD</a></li>
         </ul>
       </div>
       <div class="footer__col">
-        <h4>Registros</h4>
-        <ul class="footer__plain">
-          <li>Gabriel Oliveira · CRP-04 | 85394</li>
-          <li>Luana Amorim · CRP-04 | 84918</li>
-          <li>Belo Horizonte · MG</li>
-        </ul>
+        <h4>Registros profissionais</h4>
+        <div class="footer__regs">
+          <div class="footer__reg"><b>Gabriel Oliveira</b><span>CRP-04 | 85394</span></div>
+          <div class="footer__reg"><b>Luana Amorim</b><span>CRP-04 | 84918</span></div>
+        </div>
+        <div class="footer__place">◉ Belo Horizonte · MG</div>
       </div>
     </div>
     <div class="footer__base">
