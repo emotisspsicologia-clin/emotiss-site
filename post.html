@@ -437,6 +437,25 @@ img,svg{display:block;max-width:100%}
 .share-copy.is-copied .depois{display:inline}
 .share-extra{display:flex;align-items:center;flex-wrap:wrap;gap:1.2rem}
 .share-pdf{background:none;border:0;padding:.5rem 0;font:500 .82rem var(--sans);color:var(--ink-soft);text-decoration:underline;cursor:pointer}
+/* ---------- cabeçalho do texto ---------- */
+.cover--revista .cover__top{padding:.8rem 0}
+.revista{display:flex;flex-direction:column;align-items:center;gap:1.4rem;padding:1.6rem 0 0;max-width:956px;width:100%;margin-inline:auto}
+.revista__text{align-items:center;text-align:center;gap:.7rem;max-width:760px}
+.revista .cover__title{font-size:clamp(2.1rem,4.6vw,3.6rem);line-height:1.02;text-wrap:balance}
+.revista .cover__excerpt{font-size:1.05rem}
+.cover__kicker a:hover{color:var(--accent)}
+.revista .cover__meta{margin-top:.3rem;justify-content:center;gap:.4rem 1.1rem}
+.revista .cover__meta span,.revista .cover__meta b{font:500 .86rem var(--sans);letter-spacing:0;text-transform:none;margin:0;padding:0}
+.revista .cover__meta span::before{content:none !important}
+.revista .cover__meta .cover__autor{font-weight:600}
+.revista__media{width:100%;aspect-ratio:auto;height:380px}
+.article{padding-top:1.6rem}
+@media(max-width:640px){
+  .revista__text{align-items:flex-start;text-align:left;width:100%;padding:0}
+  .revista .cover__meta{justify-content:flex-start;gap:.3rem .9rem}
+  .revista .cover__meta span,.revista .cover__meta b{font-size:.8rem}
+  .revista__media{height:230px}
+}
 </style>
 </head>
 <body>
@@ -471,19 +490,18 @@ img,svg{display:block;max-width:100%}
 
     <div class="revista">
       <div class="revista__text">
-        <p class="cover__kicker">Blog Emotiss · Saúde &amp; Psicologia</p>
+        <p class="cover__kicker"><a href="blog.html">← Blog</a> · <span class="cat">Saúde &amp; Psicologia</span></p>
         <h1 class="cover__title">Boas vindas à Emotiss.</h1>
         <p class="cover__excerpt">Uma história que começou com o propósito de reunir ciência e acolhimento.</p>
         <div class="cover__meta">
-          <span class="cover__avatar" aria-hidden="true">E</span>
           <span class="cover__autor">Equipe Emotiss</span>
           <span class="cover__data">22 dez 2026 · 10:30</span>
+          <span class="cover__tempo"><b>4 min</b> de leitura</span>
         </div>
         
       </div>
       <figure class="revista__media">
         <img src="img/espaco-luz.jpg" alt="" width="2000" height="1333">
-        <figcaption class="revista__tempo" aria-label="4 minutos de leitura"><b>4 min</b></figcaption>
       </figure>
     </div>
   </header>
@@ -1109,7 +1127,7 @@ img,svg{display:block;max-width:100%}
     if (window.atualizarCompartilhamento) window.atualizarCompartilhamento({ id: post.id || id, title: post.title });
     set('.cover__title', post.title);
     set('.cover__excerpt', post.excerpt || '');
-    set('.cover__kicker', 'Blog Emotiss · ' + (post.category || 'Saúde & Psicologia'));
+    set('.cover__kicker .cat', post.category || 'Saúde & Psicologia');
     var autores = data.authors || (data.author ? [data.author] : []);
     var autor = autores.filter(function (a) { return a.id === post.authorId; })[0] || autores[0] || data.author || {};
     if (!autor.name) autor.name = 'Equipe Emotiss';
@@ -1128,7 +1146,7 @@ img,svg{display:block;max-width:100%}
     if (prose) {
       transformarReferencias(prose);
       prose.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
-      var tempoEl = document.querySelector('.revista__tempo b');
+      var tempoEl = document.querySelector('.cover__tempo b');
       if (tempoEl) {
         var palavras = (prose.textContent || '').trim().split(/\s+/).filter(Boolean).length;
         tempoEl.textContent = Math.max(1, Math.round(palavras / 200)) + ' min';
