@@ -642,8 +642,20 @@ function drawSlides(){
   $('slideSize').textContent=pc>50?'Espaço usado: '+pc+'%':'';
 }
 $('slideAdd').onclick=()=>$('slideFile').click();
+const originals=new WeakMap();
+async function fitSlides(){
+  // as fotos do topo dividem o mesmo espaço: só recomprime as maiores que a sua parte, e só se o total não couber
+  if(JSON.stringify(slides).length<=880000) return;
+  const fixed=slides.reduce((n,s)=>n+(s.src.startsWith('data:')?100:s.src.length+100),0);
+  const part=Math.floor((880000-fixed)/slides.filter(s=>s.src.startsWith('data:')).length);
+  for(const s of slides){
+    if(!s.src.startsWith('data:')||s.src.length<=part) continue;
+    const file=originals.get(s)||await (await fetch(s.src)).blob();
+    s.src=await compress(file,2400,part);originals.set(s,file);
+  }
+}
 async function addSlides(files){
-  try{for(const f of files){say('Reduzindo imagem...');slides.push({src:await compress(f,1600,170000),focusX:50,focusY:50,zoom:1});}drawSlides();changed();}catch(e){say(e.message,true);}
+  try{for(const f of files){say('Preparando imagem...');const s={src:await compress(f,2400,290000,.68),focusX:50,focusY:50,zoom:1};originals.set(s,f);slides.push(s);await fitSlides();}drawSlides();changed();}catch(e){say(e.message,true);}
 }
 $('slideFile').onchange=e=>{const f=Array.from(e.target.files);e.target.value='';addSlides(f);};
 dropZone($('t-imagens'),f=>addSlides([f]));
