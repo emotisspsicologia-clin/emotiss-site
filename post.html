@@ -854,6 +854,9 @@ img,svg{display:block;max-width:100%}
     var pageUrl = id ? urlDoPost(id) : (window.__postShareUrl || window.location.href);
     var title = (post && post.title) ? (post.title + ' · Blog Emotiss') : document.title;
     window.__postShareUrl = pageUrl;
+    // Endereço principal para o Google: a página que de fato mostra o texto
+    var canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical && id) canonical.setAttribute('href', 'https://emotiss.com.br/post.html?post=' + encodeURIComponent(id));
     aplicarLinks(pageUrl, title);
     if (id && !SLUGS_PUBLICADOS[id]) {
       var pagina = 'blog/p-' + encodeURIComponent(id) + '.html';
@@ -1134,8 +1137,6 @@ img,svg{display:block;max-width:100%}
       var el = document.querySelector(sel);
       if (el) el.setAttribute('content', meta[sel]);
     });
-    var canonical = document.querySelector('link[rel="canonical"]');
-    if (canonical) canonical.setAttribute('href', shareUrl);
     if (window.atualizarCompartilhamento) window.atualizarCompartilhamento({ id: post.id || id, title: post.title });
     set('.cover__title', post.title);
     set('.cover__excerpt', post.excerpt || '');

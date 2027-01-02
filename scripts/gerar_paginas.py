@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Gera blog/p-<id>.html (prévia de compartilhamento) para cada post publicado.
 
-Só lê o Firestore (leitura pública) e só cria/apaga blog/p-*.html e img/share/*.
+Só lê o Firestore (leitura pública). Cria/apaga blog/p-*.html e img/share/*
+e reescreve o sitemap.xml.
 Uso de teste: gerar_paginas.py resposta.json
 """
 import base64, glob, html, json, os, re, sys, urllib.parse, urllib.request
@@ -48,7 +49,7 @@ MODELO = '''<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{t} · Blog Emotiss</title>
 <meta name="description" content="{d}">
-<link rel="canonical" href="{u}">
+<link rel="canonical" href="{c}">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Emotiss">
 <meta property="og:title" content="{t}">
@@ -69,7 +70,7 @@ if not docs:
     print('Nenhum post recebido; nada foi alterado.')
     sys.exit(0)
 
-paginas, usadas = set(), set()
+paginas, usadas, enderecos = set(), set(), []
 os.makedirs('blog', exist_ok=True)
 for doc in docs:
     pid = doc['name'].rsplit('/', 1)[-1]
@@ -80,11 +81,12 @@ for doc in docs:
     pagina = MODELO.format(
         t=html.escape(texto(c, 'title') or 'Blog Emotiss'),
         d=html.escape(texto(c, 'excerpt') or 'Blog Emotiss'),
-        u=SITE + nome, p=pid,
+        u=SITE + nome, p=pid, c=SITE + 'post.html?post=' + pid,
         i=html.escape(imagem(pid, texto(c, 'featuredImage'), usadas)))
     with open(nome, 'w', encoding='utf-8') as f:
         f.write(pagina)
     paginas.add(nome)
+    enderecos.append(SITE + 'post.html?post=' + pid)
 
 for antiga in glob.glob('blog/p-*.html'):
     if antiga not in paginas:
@@ -92,4 +94,11 @@ for antiga in glob.glob('blog/p-*.html'):
 for antiga in glob.glob('img/share/*'):
     if antiga not in usadas:
         os.remove(antiga)
+# sitemap: páginas fixas + um endereço por post publicado
+with open('sitemap.xml', 'w', encoding='utf-8') as f:
+    f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+    for u in [SITE, SITE + 'blog.html', SITE + 'privacidade.html'] + sorted(enderecos):
+        f.write('  <url><loc>%s</loc></url>\n' % html.escape(u))
+    f.write('</urlset>\n')
+
 print(len(paginas), 'página(s) de compartilhamento.')
