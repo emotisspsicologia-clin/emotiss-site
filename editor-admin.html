@@ -325,7 +325,7 @@ $$('#tb [data-c]').forEach(b=>{b.innerHTML=icon(b.dataset.c);b.setAttribute('ari
 $$('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.i)));
 
 /* ---------- imagens ---------- */
-async function compress(file,maxW,maxChars){
+async function compress(file,maxW,maxChars,minQ=.6){
   if(!file||!file.type.startsWith('image/')) throw new Error('Escolha um arquivo de imagem.');
   const url=URL.createObjectURL(file);
   try{
@@ -333,10 +333,10 @@ async function compress(file,maxW,maxChars){
     let w=Math.min(maxW,img.naturalWidth), q=.84, out='';
     for(let i=0;i<14;i++){
       const c=el('canvas',{width:Math.round(w),height:Math.round(img.naturalHeight*w/img.naturalWidth)});
-      const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+      const x=c.getContext('2d'); x.imageSmoothingQuality='high'; x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
       out=c.toDataURL('image/webp',q); if(!out.startsWith('data:image/webp')) out=c.toDataURL('image/jpeg',q);
       if(out.length<=maxChars) return out;
-      if(q>.6) q-=.08; else w*=.82;
+      if(q>minQ+.001) q-=.08; else w*=.88;
     }
     return out;
   }finally{URL.revokeObjectURL(url);}
@@ -556,7 +556,7 @@ $('closeList').onclick=()=>toggleDrawer(false);
 $('drawer').onclick=e=>{if(e.target===$('drawer'))toggleDrawer(false);};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden){toggleDrawer(false);$('listBtn').focus();}});$('tags').oninput=changed;
 $('excerpt').oninput=()=>{post.auto=!$('excerpt').value.trim();changed();grow();};
-async function setCover(f){try{say('Reduzindo imagem...');post.cover=await compress(f,1400,200000);paintPost();changed();}catch(e){say(e.message,true);}}
+async function setCover(f){try{say('Reduzindo imagem...');post.cover=await compress(f,2400,290000,.68);paintPost();changed();}catch(e){say(e.message,true);}}
 $('coverPick').onclick=()=>$('coverFile').click();
 $('coverFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)setCover(f);};
 $('coverClear').onclick=()=>{post.cover='';paintPost();changed();};
